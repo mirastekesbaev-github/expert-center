@@ -1,5 +1,6 @@
-/* An airy glass capsule in the bottom-right corner: frosted, see-through,
-   with a hairline border. It reads on the dark hero and on light sections. */
+/* Three airy glass circles in the bottom-right corner, top to bottom:
+   frosted, see-through, with a hairline border. They read on the dark
+   hero and on light sections alike. */
 .floating-socials {
   position: fixed;
   right: max(24px, env(safe-area-inset-right));
@@ -7,18 +8,7 @@
   z-index: 30;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 6px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.38));
-  border: 1px solid rgb(255 255 255 / 0.7);
-  box-shadow:
-    0 18px 40px rgb(30 24 18 / 0.16),
-    0 2px 6px rgb(30 24 18 / 0.06),
-    inset 0 1px 0 rgb(255 255 255 / 0.9);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  animation: floating-in 0.7s cubic-bezier(0.34, 1.45, 0.5, 1) 0.6s both;
+  gap: 12px;
 }
 
 .floating-socials__link {
@@ -26,13 +16,24 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
+  width: 58px;
+  height: 58px;
   border-radius: 50%;
   color: var(--brand);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.66), rgb(255 255 255 / 0.4));
+  border: 1px solid rgb(255 255 255 / 0.75);
+  box-shadow:
+    0 14px 32px rgb(30 24 18 / 0.16),
+    0 2px 6px rgb(30 24 18 / 0.06),
+    inset 0 1px 0 rgb(255 255 255 / 0.9);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  /* They float in one after another when the page opens. */
+  animation: floating-in 0.7s cubic-bezier(0.34, 1.45, 0.5, 1) calc(0.6s + var(--i) * 0.12s) both;
   transition:
-    background-color 0.3s,
+    background 0.3s,
     color 0.3s,
+    border-color 0.3s,
     transform 0.3s cubic-bezier(0.34, 1.45, 0.5, 1);
 }
 
@@ -47,8 +48,9 @@
 /* On hover the icon fills with its brand color and lifts a little. */
 .floating-socials__link:hover {
   background: var(--brand);
+  border-color: transparent;
   color: #fff;
-  transform: scale(1.06);
+  transform: translateY(-2px) scale(1.06);
 }
 
 .floating-socials__link--instagram:hover {
@@ -71,7 +73,7 @@
 .floating-socials__link--whatsapp::before {
   content: '';
   position: absolute;
-  inset: 6px;
+  inset: -1px;
   border-radius: 50%;
   border: 1.5px solid var(--brand);
   opacity: 0;
@@ -82,7 +84,7 @@
 /* The name drifts out to the left on hover, on the same frosted glass. */
 .floating-socials__label {
   position: absolute;
-  right: calc(100% + 16px);
+  right: calc(100% + 14px);
   top: 50%;
   padding: 8px 14px;
   border-radius: 999px;
@@ -132,13 +134,12 @@
   .floating-socials {
     right: max(14px, env(safe-area-inset-right));
     bottom: max(14px, env(safe-area-inset-bottom));
-    padding: 5px;
-    gap: 2px;
+    gap: 10px;
   }
 
   .floating-socials__link {
-    width: 50px;
-    height: 50px;
+    width: 52px;
+    height: 52px;
   }
 
   .floating-socials__link svg {
@@ -153,14 +154,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .floating-socials,
+  .floating-socials__link,
   .floating-socials__link--whatsapp::before {
     animation: none;
   }
 }
 
 @media (forced-colors: active) {
-  .floating-socials {
+  .floating-socials__link {
     border: 1px solid CanvasText;
   }
 }
