@@ -72,12 +72,19 @@
 }
 
 @media (max-width: 700px) {
+  /* Full screen on phones: svh ignores the collapsing address bar, so the
+     hero does not jump while scrolling. */
   .hero {
-    height: 720px;
+    height: 100vh;
+    height: 100svh;
+    min-height: 560px;
   }
 
   .hero__content {
-    inset: 210px 0 auto;
+    inset: 0;
+    justify-content: center;
+    padding-top: 80px;
+    padding-bottom: 40px;
   }
 
   .hero__title {
