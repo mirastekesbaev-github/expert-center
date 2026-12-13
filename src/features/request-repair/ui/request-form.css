@@ -58,13 +58,67 @@
   box-shadow: 0 0 0 3px rgb(247 165 72 / 0.2);
 }
 
+/* A field with an error turns red and gives a short shake. */
 .field input[aria-invalid='true'] {
   border-color: #c2412d;
+  animation: field-shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97);
 }
 
+.field input[aria-invalid='true']:focus {
+  box-shadow: 0 0 0 3px rgb(194 65 45 / 0.16);
+}
+
+/* The message slides down from under the field and fades in; its height
+   grows with it, so the fields below move smoothly instead of jumping. */
 .field__error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 13px;
+  line-height: 1.35;
   color: #c2412d;
+  overflow: hidden;
+  animation: field-error-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.field__error::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+@keyframes field-error-in {
+  from {
+    max-height: 0;
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    max-height: 3em;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes field-shake {
+  20%,
+  60% {
+    transform: translateX(-4px);
+  }
+  40%,
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field input[aria-invalid='true'],
+  .field__error {
+    animation: none;
+  }
 }
 
 .request__actions {

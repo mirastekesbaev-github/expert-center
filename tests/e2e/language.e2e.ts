@@ -47,6 +47,7 @@ test('a request from the Kazakh version opens WhatsApp in Kazakh', async ({ page
   await page.goto('/kz/')
   const form = page.getByRole('form', { name: 'Диагностикаға өтінім' })
   await form.scrollIntoViewIfNeeded()
+  await form.getByLabel('Атыңыз').fill('Айгерим')
   await form.getByLabel('Телефон').fill('7011234567')
   const popup = page.waitForEvent('popup')
   await form.getByRole('button', { name: 'Өтінім жіберу' }).click()

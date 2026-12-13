@@ -4,7 +4,7 @@ import { formatPhone } from '@/shared/lib'
 import { ArrowRight } from '@/shared/ui'
 import { sendRequest } from '../model/send-request'
 import type { RepairRequest, RequestTopic, ValidationError, ValidationErrors } from '../model/types'
-import { validateRequest } from '../model/validate'
+import { NAME_MAX, validateRequest } from '../model/validate'
 import './request-form.css'
 
 type Status = 'idle' | 'sending' | 'sent' | 'whatsapp' | 'error'
@@ -22,7 +22,7 @@ const texts: Localized<{
   error: string
   sentTitle: string
   sentText: string
-  errors: Record<ValidationError, string>
+  errors: { name: Record<ValidationError, string>; phone: Partial<Record<ValidationError, string>> }
 }> = {
   ru: {
     form: 'Заявка на диагностику',
@@ -37,7 +37,15 @@ const texts: Localized<{
     error: 'Не получилось отправить заявку. Попробуйте ещё раз или напишите нам в WhatsApp.',
     sentTitle: 'Заявка отправлена',
     sentText: 'Мы перезвоним в рабочее время и подберём удобное время для диагностики.',
-    errors: { required: 'Укажите номер телефона', invalid: 'Проверьте номер: нужно 10 цифр после +7' },
+    errors: {
+      name: {
+        required: 'Укажите, как к вам обращаться',
+        invalid: 'Только буквы, пробел, дефис и апостроф',
+        short: 'Слишком коротко — нужно минимум 2 буквы',
+        long: `Не длиннее ${NAME_MAX} символов`,
+      },
+      phone: { required: 'Укажите номер телефона', invalid: 'Проверьте номер: нужно 10 цифр после +7' },
+    },
   },
   kk: {
     form: 'Диагностикаға өтінім',
@@ -52,7 +60,15 @@ const texts: Localized<{
     error: 'Өтінімді жіберу мүмкін болмады. Қайталап көріңіз немесе бізге WhatsApp-қа жазыңыз.',
     sentTitle: 'Өтінім жіберілді',
     sentText: 'Жұмыс уақытында қайта қоңырау шалып, диагностикаға ыңғайлы уақыт таңдаймыз.',
-    errors: { required: 'Телефон нөмірін көрсетіңіз', invalid: 'Нөмірді тексеріңіз: +7-ден кейін 10 цифр болуы керек' },
+    errors: {
+      name: {
+        required: 'Сізге қалай жүгінуге болатынын көрсетіңіз',
+        invalid: 'Тек әріптер, бос орын, дефис және апостроф',
+        short: 'Тым қысқа — кемінде 2 әріп керек',
+        long: `${NAME_MAX} таңбадан аспауы керек`,
+      },
+      phone: { required: 'Телефон нөмірін көрсетіңіз', invalid: 'Нөмірді тексеріңіз: +7-ден кейін 10 цифр болуы керек' },
+    },
   },
 }
 
@@ -118,9 +134,19 @@ export function RequestForm({ topic, send = sendRequest }: Props) {
             name="name"
             autoComplete="name"
             placeholder={t.namePlaceholder}
+            required
+            maxLength={NAME_MAX + 10}
+            aria-invalid={Boolean(errors.name)}
+            aria-describedby={errors.name ? 'name-error' : undefined}
             value={values.name}
             onChange={(event) => update('name', event.target.value)}
           />
+          {errors.name && (
+            // A new key replays the appearance when the message changes.
+            <small key={errors.name} id="name-error" className="field__error">
+              {t.errors.name[errors.name]}
+            </small>
+          )}
         </div>
         <div className="field">
           <label htmlFor="request-phone">{t.phone}</label>
@@ -138,8 +164,8 @@ export function RequestForm({ topic, send = sendRequest }: Props) {
             onChange={(event) => update('phone', event.target.value)}
           />
           {errors.phone && (
-            <small id="phone-error" className="field__error">
-              {t.errors[errors.phone]}
+            <small key={errors.phone} id="phone-error" className="field__error">
+              {t.errors.phone[errors.phone]}
             </small>
           )}
         </div>

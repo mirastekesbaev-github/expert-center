@@ -50,10 +50,19 @@ test('a service card fills in the request form', async ({ page }) => {
   await expect(problem).toHaveValue('Кухонная техника: ')
 })
 
-test('request form validates the phone and hands the request to WhatsApp', async ({ page }) => {
+test('request form validates the name and the phone and hands the request to WhatsApp', async ({ page }) => {
   const form = page.getByRole('form', { name: 'Заявка на диагностику' })
   await form.getByRole('button', { name: 'Отправить заявку' }).click()
+  const nameError = form.getByText('Укажите, как к вам обращаться')
+  await expect(nameError).toBeVisible()
   await expect(form.getByText('Укажите номер телефона')).toBeVisible()
+  // the message slides in and fades in
+  await expect(nameError).toHaveCSS('animation-name', 'field-error-in')
+  await expect(nameError).toHaveCSS('opacity', '1')
+
+  await form.getByLabel('Имя').fill('А')
+  await form.getByRole('button', { name: 'Отправить заявку' }).click()
+  await expect(form.getByText(/минимум 2 буквы/)).toBeVisible()
 
   await form.getByLabel('Имя').fill('Айгерим')
   await form.getByLabel('Телефон').pressSequentially('7011234567')
