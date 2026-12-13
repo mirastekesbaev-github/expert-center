@@ -17,29 +17,45 @@
   margin-inline: auto;
   padding: 10px 10px 10px 28px;
   border-radius: 32px;
-  border: 1px solid transparent;
-  transition:
-    background-color 0.4s ease,
-    border-color 0.4s ease,
-    box-shadow 0.4s ease,
-    color 0.4s ease,
-    backdrop-filter 0.4s ease;
+  transition: color 0.4s ease;
 }
 
-/* Over the hero photo: a dark, strongly blurred glass with a light rim. */
-.header[data-scrolled='true'] {
+/* The glass is a layer under the header's content, and only its opacity
+   changes. A blur on the header itself would, while it fades, cut off
+   the blur of the language switcher and the burger inside it. */
+.header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  /* Over the hero photo: a dark, strongly blurred glass with a light rim. */
   background-color: rgb(28 24 22 / 0.32);
-  border-color: rgb(255 255 255 / 0.16);
+  border: 1px solid rgb(255 255 255 / 0.16);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.22),
     inset 0 -1px 0 rgb(255 255 255 / 0.05),
     0 10px 30px rgb(0 0 0 / 0.22);
   backdrop-filter: blur(20px) saturate(170%);
+  transition:
+    opacity 0.4s ease,
+    background-color 0.4s ease,
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
+}
+
+.header[data-scrolled='true']::before {
+  opacity: 1;
 }
 
 /* Over the light sections: a milky glass with dark text. */
 .header[data-scrolled='true'][data-surface='light'] {
   color: var(--ink);
+}
+
+.header[data-scrolled='true'][data-surface='light']::before {
   background-color: rgb(255 255 255 / 0.62);
   border-color: rgb(255 255 255 / 0.75);
   box-shadow:

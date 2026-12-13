@@ -278,7 +278,13 @@ test('the header sticks as glass on every screen', async ({ page }, testInfo) =>
   const box = await header.boundingBox()
   expect(box!.y).toBeGreaterThanOrEqual(0)
   expect(box!.y).toBeLessThanOrEqual(16)
-  await expect(header).toHaveCSS('backdrop-filter', /blur/)
+  // the glass is the header's ::before layer; the header itself has no blur,
+  // so the language switcher keeps its own blur while the glass fades
+  const blur = (selector: string, pseudo?: string) =>
+    page.evaluate(([s, p]) => getComputedStyle(document.querySelector(s!)!, p).backdropFilter, [selector, pseudo] as const)
+  await expect.poll(() => blur('.header', '::before')).toMatch(/blur\(20px\)/)
+  expect(await blur('.header')).toBe('none')
+  expect(await blur('.lang-switch')).toMatch(/blur/)
   // the content under it stays clear: menu links land below the header
   if (compact) await page.getByRole('button', { name: 'Открыть меню' }).click()
   await page
