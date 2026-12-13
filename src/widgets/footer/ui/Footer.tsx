@@ -1,7 +1,7 @@
 import { services, type Service } from '@/entities/service'
-import { contacts, navigation, socials } from '@/shared/config'
+import { navigation, socials } from '@/shared/config'
 import { useLocale } from '@/shared/i18n'
-import { MapPin, SocialIcon } from '@/shared/ui'
+import { SocialIcon } from '@/shared/ui'
 import './footer.css'
 
 const texts = {
@@ -10,7 +10,6 @@ const texts = {
     services: 'Услуги',
     company: 'Компания',
     contact: 'Мы на связи',
-    map: '2ГИС',
     rights: 'Все права защищены.',
   },
   kk: {
@@ -18,7 +17,6 @@ const texts = {
     services: 'Қызметтер',
     company: 'Компания',
     contact: 'Байланыстамыз',
-    map: '2ГИС',
     rights: 'Барлық құқықтар қорғалған.',
   },
 }
@@ -72,12 +70,6 @@ export function Footer({ onPick }: Props) {
                     </a>
                   </li>
                 ))}
-                <li>
-                  <a href={contacts.twoGisUrl} target="_blank" rel="noopener noreferrer">
-                    <MapPin size={20} />
-                    {t.map}
-                  </a>
-                </li>
               </ul>
             </div>
           </div>

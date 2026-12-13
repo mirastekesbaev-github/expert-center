@@ -46,6 +46,13 @@ describe('HomePage', () => {
     for (const link of links) expect(link).toHaveAttribute('rel', 'noopener noreferrer')
   })
 
+  it('has no 2GIS link in the footer', () => {
+    const { container } = render(<HomePage />)
+    const footer = container.querySelector('footer')!
+    expect(within(footer).queryByText('2ГИС')).not.toBeInTheDocument()
+    expect(footer.querySelector('a[href*="2gis"]')).toBeNull()
+  })
+
   it('shows all services and brands', () => {
     render(<HomePage />)
     for (const service of services) expect(screen.getByRole('heading', { name: service.title.ru })).toBeInTheDocument()
