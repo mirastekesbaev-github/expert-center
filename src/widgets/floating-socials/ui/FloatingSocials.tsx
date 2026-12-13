@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react'
 import { socials, type SocialName } from '@/shared/config'
 import { useLocale, type Localized } from '@/shared/i18n'
 import { SocialIcon } from '@/shared/ui'
@@ -9,12 +8,12 @@ const labels: Localized<Record<SocialName, string> & { group: string }> = {
   kk: { group: 'Бізбен байланысу', WhatsApp: 'WhatsApp-қа жазу', Telegram: 'Telegram-ға жазу', Instagram: 'Біз Instagram-дамыз' },
 }
 
-/** WhatsApp, Telegram and Instagram buttons floating in the bottom-right corner, top to bottom. */
+/** WhatsApp, Telegram and Instagram in a glass capsule floating in the bottom-right corner, top to bottom. */
 export function FloatingSocials() {
   const t = labels[useLocale()]
   return (
     <nav className="floating-socials" aria-label={t.group}>
-      {socials.map(({ name, href }, index) => (
+      {socials.map(({ name, href }) => (
         <a
           key={name}
           className={`floating-socials__link floating-socials__link--${name.toLowerCase()}`}
@@ -22,7 +21,6 @@ export function FloatingSocials() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={t[name]}
-          style={{ '--i': index } as CSSProperties}
         >
           <SocialIcon name={name} size={24} />
           <span className="floating-socials__label" aria-hidden>
