@@ -20,11 +20,11 @@ export function About() {
   return (
     <section className="section about" id="about">
       <div className="container about__row about__row--terms">
-        <div className="about__photo">
+        <div className="about__photo" data-reveal="left">
           <span className="about__backing" aria-hidden />
           <img src="/media/workshop.webp" alt="Мастер ремонтирует пылесос в мастерской" width={630} height={420} loading="lazy" />
         </div>
-        <div className="about__text">
+        <div className="about__text" data-reveal="right">
           <p className="overline">{terms.overline}</p>
           <h2 className="title">
             {terms.title[0]}
@@ -40,7 +40,7 @@ export function About() {
       </div>
 
       <div className="container about__row about__row--check">
-        <div className="about__text">
+        <div className="about__text" data-reveal="left">
           <p className="overline">{check.overline}</p>
           <h2 className="title">
             {check.title[0]}
@@ -49,7 +49,7 @@ export function About() {
           </h2>
           <p className="lead">{check.text}</p>
         </div>
-        <div className="collage">
+        <div className="collage" data-reveal="right">
           <span className="collage__backing" aria-hidden />
           <img className="collage__a" src="/media/board-check.webp" alt="Проверка платы" width={245} height={182} loading="lazy" />
           <img className="collage__b" src="/media/desk-parts.webp" alt="Детали на рабочем столе" width={245} height={182} loading="lazy" />

@@ -6,7 +6,7 @@ export function Contacts() {
   return (
     <section className="section contacts" id="contacts">
       <div className="container contacts__row">
-        <div className="contacts__info">
+        <div className="contacts__info" data-reveal="left">
           <p className="overline">Контакты</p>
           <h2 className="title">Как нас найти</h2>
           <p className="lead lead--sm">{contacts.hours}</p>
@@ -25,7 +25,7 @@ export function Contacts() {
           </ul>
         </div>
 
-        <div className="map">
+        <div className="map" data-reveal="zoom">
           <img className="map__scheme" src="/media/map.svg" alt="" loading="lazy" />
           <span className="map__pin" aria-hidden />
           <div className="map__card">

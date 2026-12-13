@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { revealDelay } from '@/shared/lib'
 import { ArrowRight } from '@/shared/ui'
 import './hero.css'
 
@@ -17,14 +18,14 @@ export function Hero({ header }: { header: ReactNode }) {
       <div className="hero__shade" aria-hidden />
       {header}
       <div className="hero__content">
-        <p className="overline overline--light">{hero.overline}</p>
-        <h1 className="hero__title">
+        <p className="overline overline--light" data-reveal {...revealDelay(1, 120)}>{hero.overline}</p>
+        <h1 className="hero__title" data-reveal {...revealDelay(2, 120)}>
           {hero.title[0]}
           <br />
           {hero.title[1]}
         </h1>
-        <p className="hero__lead">{hero.lead}</p>
-        <a className="button button--amber" href="#request">
+        <p className="hero__lead" data-reveal {...revealDelay(3, 120)}>{hero.lead}</p>
+        <a className="button button--amber" href="#request" data-reveal {...revealDelay(4, 120)}>
           {hero.cta}
           <ArrowRight />
         </a>

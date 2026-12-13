@@ -14,11 +14,11 @@ export function Reviews() {
   return (
     <section className="section reviews" id="reviews">
       <div className="container">
-        <div className="reviews__intro">
+        <div className="reviews__intro" data-reveal>
           <p className="overline">Отзывы</p>
           <h2 className="title title--md">Что говорят клиенты</h2>
         </div>
-        <div className="reviews__carousel">
+        <div className="reviews__carousel" data-reveal="zoom">
           <button type="button" className="round-button reviews__prev" aria-label="Предыдущий отзыв" onClick={() => move(-1)}>
             <ArrowLeft />
           </button>

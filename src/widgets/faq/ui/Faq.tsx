@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { faq } from '../model/faq'
+import { revealDelay } from '@/shared/lib'
 import { ChevronDown } from '@/shared/ui'
 import './faq.css'
 
@@ -10,14 +11,18 @@ export function Faq() {
   return (
     <section className="section faq" id="faq">
       <div className="container faq__inner">
-        <p className="overline">Вопросы и ответы</p>
-        <h2 className="title title--md">Что важно знать</h2>
+        <p className="overline" data-reveal>
+          Вопросы и ответы
+        </p>
+        <h2 className="title title--md" data-reveal>
+          Что важно знать
+        </h2>
         <div className="faq__list">
           {faq.map((item, index) => {
             const open = openIndex === index
             const panelId = `${baseId}-${index}`
             return (
-              <div key={item.question} className="faq__item" data-open={open}>
+              <div key={item.question} className="faq__item" data-open={open} data-reveal {...revealDelay(index, 80)}>
                 <h3>
                   <button
                     type="button"

@@ -99,3 +99,26 @@ test('2GIS button opens the 2GIS page in a new tab', async ({ page }) => {
   await expect(link).toHaveAttribute('target', '_blank')
   await expect(link).toHaveAttribute('href', /^https:\/\/2gis\.kz\//)
 })
+
+test('sections appear while scrolling down', async ({ page }) => {
+  const card = page.locator('.advantages__grid li').first()
+  await expect(card).not.toHaveClass(/is-revealed/)
+  await expect(card).toHaveCSS('opacity', '0')
+  await card.scrollIntoViewIfNeeded()
+  await expect(card).toHaveClass(/is-revealed/)
+  await expect(card).toHaveCSS('opacity', '1')
+})
+
+test('reduced motion shows everything at once', async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: 'reduce' })
+  const page = await context.newPage()
+  await page.goto('/')
+  await expect(page.locator('html')).not.toHaveClass(/reveal-ready|lenis/)
+  await expect(page.locator('.advantages__grid li').first()).toHaveCSS('opacity', '1')
+  await context.close()
+})
+
+test('page scrolls smoothly with Lenis', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Lenis leaves touch scrolling to the browser')
+  await expect(page.locator('html')).toHaveClass(/lenis/)
+})

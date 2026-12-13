@@ -5,7 +5,7 @@ export function RequestSection({ topic }: { topic?: RequestTopic }) {
   return (
     <section className="section request" id="request">
       <div className="container request__row">
-        <div className="request__intro">
+        <div className="request__intro" data-reveal="left">
           <p className="overline">Заявка на ремонт</p>
           <h2 className="title">
             Запишитесь
@@ -16,7 +16,9 @@ export function RequestSection({ topic }: { topic?: RequestTopic }) {
             Оставьте номер телефона. Мы уточним, что случилось с техникой, и подберём время для диагностики.
           </p>
         </div>
-        <RequestForm topic={topic} />
+        <div data-reveal="right">
+          <RequestForm topic={topic} />
+        </div>
       </div>
     </section>
   )

@@ -13,7 +13,7 @@ export function Footer({ onPick }: Props) {
   return (
     <footer className="footer">
       <div className="container">
-        <div className="footer__top">
+        <div className="footer__top" data-reveal>
           <div className="footer__brand">
             <p className="footer__logo">EXPERT CENTER</p>
             <p>{about}</p>
