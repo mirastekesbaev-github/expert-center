@@ -53,6 +53,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx vite build --mode "$BUILD_MODE"
+        env:
+          # The 2GIS key ends up in the page anyway (and is limited to our
+          # domains in the 2GIS cabinet), so it is a variable, not a secret.
+          VITE_2GIS_KEY: ${{ vars.TWOGIS_KEY }}
+          VITE_2GIS_STYLE: ${{ vars.TWOGIS_STYLE }}
       - name: Check the build
         run: |
           test -s dist/index.html

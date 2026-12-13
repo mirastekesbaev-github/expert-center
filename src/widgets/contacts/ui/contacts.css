@@ -71,7 +71,34 @@
   background: #fff;
 }
 
+/* The live 2GIS map lies over the scheme and fades in once drawn. */
+.map__live {
+  position: absolute;
+  inset: 0;
+  /* keeps the map controls under our address card */
+  isolation: isolate;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.map__live.is-ready {
+  opacity: 1;
+}
+
+/* Warm the default 2GIS colors toward the site's beige (only the map
+   picture; the pin and the controls keep their colors). A style from the
+   2GIS style editor (VITE_2GIS_STYLE) can replace this later. */
+.map__live canvas {
+  filter: sepia(0.22) saturate(0.8) brightness(1.02);
+}
+
+.map__pin--live {
+  position: static;
+  display: block;
+}
+
 .map__card {
+  z-index: 1;
   position: absolute;
   left: 24px;
   bottom: 24px;

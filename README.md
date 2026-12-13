@@ -21,6 +21,19 @@ npm run test:e2e     # e2e по собранному dist/ (сначала npm r
 Заявки с формы уходят POST-запросом на `VITE_REQUEST_ENDPOINT`, если он задан (см. `.env.example`).
 Если он не задан, открывается WhatsApp с готовым текстом заявки.
 
+### Карта 2ГИС
+
+В «Контактах» живая карта 2ГИС (MapGL JS API) появляется, если при сборке задан ключ
+`VITE_2GIS_KEY`. Без ключа показывается нарисованная схема.
+
+1. Получить ключ MapGL JS API в кабинете разработчика 2ГИС (platform.2gis.ru) и ограничить
+   его доменами `expert-center.kz`, `stage.expert-center.kz` и `localhost`.
+2. Для CI: GitHub → Settings → Secrets and variables → Actions → **Variables** →
+   `TWOGIS_KEY` (ключ всё равно виден в коде страницы, поэтому это переменная, а не секрет).
+   Необязательно: `TWOGIS_STYLE` — id стиля из редактора styles.2gis.com.
+3. Локально: `VITE_2GIS_KEY=...` в `.env.local` (в git не попадает).
+4. Координаты метки: `contacts.coordinates` в `src/shared/config/site.ts` (долгота, широта).
+
 ## Языки
 
 Две версии с отдельными адресами: русская — `/`, казахская — `/kz/`.

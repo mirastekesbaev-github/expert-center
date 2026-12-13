@@ -4,7 +4,7 @@ import type { Localized } from '@/shared/i18n'
 //
 // TODO before launch: replace the placeholders from the design —
 // the phone and WhatsApp numbers, Telegram and Instagram accounts, the address and
-// the 2GIS card of the center.
+// the 2GIS card of the center and its coordinates.
 
 export const navigation: readonly { id: 'services' | 'brands' | 'about' | 'process' | 'contacts'; label: Localized }[] = [
   { id: 'services', label: { ru: 'Услуги', kk: 'Қызметтер' } },
@@ -30,7 +30,18 @@ export const contacts = {
   telegram: 'https://t.me/expertcenter_kz',
   instagram: 'https://www.instagram.com/expertcenter.kz',
   twoGisUrl: 'https://2gis.kz/almaty/search/Expert%20Center',
+  /** The pin on the map, [longitude, latitude]. Placeholder: take it from the center's 2GIS card. */
+  coordinates: [76.9286, 43.2507] as readonly [number, number],
 } as const
+
+/**
+ * Key for the live 2GIS map (MapGL JS API), from the build environment.
+ * Without it the contacts section shows the drawn map scheme.
+ */
+export const twoGis = {
+  key: import.meta.env.VITE_2GIS_KEY || undefined,
+  styleId: import.meta.env.VITE_2GIS_STYLE || undefined,
+}
 
 export const phoneUrl = `tel:${contacts.phone}`
 

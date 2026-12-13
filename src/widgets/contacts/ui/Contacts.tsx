@@ -1,6 +1,7 @@
-import { contacts, socials } from '@/shared/config'
+import { contacts, socials, twoGis } from '@/shared/config'
 import { useLocale } from '@/shared/i18n'
 import { ArrowRight, SocialIcon } from '@/shared/ui'
+import { LiveMap } from './LiveMap'
 import './contacts.css'
 
 const texts = {
@@ -42,6 +43,7 @@ export function Contacts() {
         <div className="map" data-reveal="zoom">
           <img className="map__scheme" src="/media/map.svg" alt="" loading="lazy" />
           <span className="map__pin" aria-hidden />
+          {twoGis.key && <LiveMap apiKey={twoGis.key} center={contacts.coordinates} styleId={twoGis.styleId} />}
           <div className="map__card">
             <p className="map__name">{contacts.brand}</p>
             <p className="map__address">
