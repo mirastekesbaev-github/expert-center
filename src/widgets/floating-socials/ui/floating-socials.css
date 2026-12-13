@@ -29,12 +29,28 @@
   -webkit-backdrop-filter: blur(18px) saturate(160%);
   /* They float in one after another when the page opens. */
   animation: floating-in 0.7s cubic-bezier(0.34, 1.45, 0.5, 1) calc(0.6s + var(--i) * 0.12s) both;
+  isolation: isolate;
   transition:
-    background 0.3s,
-    color 0.3s,
-    border-color 0.3s,
-    box-shadow 0.3s,
-    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    color 0.45s ease,
+    border-color 0.45s ease,
+    box-shadow 0.45s ease;
+}
+
+/* The brand color fades in on a layer of its own: a gradient cannot be
+   animated directly, so this keeps Instagram as smooth as the others. */
+.floating-socials__link::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--brand);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.floating-socials__link:hover::after {
+  opacity: 1;
 }
 
 .floating-socials__link--telegram {
@@ -45,16 +61,12 @@
   --brand: #d6249f;
 }
 
-/* On hover the icon fills with its brand color and lifts a little. */
+/* On hover the circle slowly fills with its brand color. It neither moves
+   nor grows, so nothing jumps under the cursor. */
 .floating-socials__link:hover {
-  background: var(--brand);
   border-color: transparent;
   color: #fff;
-  /* Only grows, never moves: a circle that lifted would slip out from
-     under a cursor at its bottom edge and flicker between states. */
-  transform: scale(1.06);
-  /* No light rim on top of the filled circle, just a soft shadow below. */
-  box-shadow: 0 12px 26px rgb(30 24 18 / 0.18);
+  box-shadow: 0 10px 24px rgb(30 24 18 / 0.18);
 }
 
 .floating-socials__link--whatsapp:hover::before {
@@ -62,9 +74,8 @@
   opacity: 0;
 }
 
-.floating-socials__link--instagram:hover {
-  /* border-box: the gradient covers the whole circle, edge to edge. */
-  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%) border-box;
+.floating-socials__link--instagram::after {
+  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
 }
 
 .floating-socials__link:focus-visible {
@@ -75,6 +86,12 @@
 .floating-socials__link svg {
   width: 28px;
   height: 28px;
+}
+
+/* Telegram's logo is a full disc and reads a touch small next to the others. */
+.floating-socials__link--telegram svg {
+  width: 32px;
+  height: 32px;
 }
 
 /* On hover the logo turns white on its brand color, Instagram included. */
@@ -158,6 +175,11 @@
   .floating-socials__link svg {
     width: 26px;
     height: 26px;
+  }
+
+  .floating-socials__link--telegram svg {
+    width: 30px;
+    height: 30px;
   }
 
   /* No hover on touch screens. */
