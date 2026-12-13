@@ -154,13 +154,9 @@
 .hero__call {
   gap: 10px;
   padding-inline: 10px 26px;
-  background-color: rgb(255 255 255 / 0.1);
-  border-color: rgb(255 255 255 / 0.38);
 }
 
 .hero__call:hover {
-  background-color: rgb(255 255 255 / 0.2);
-  border-color: rgb(255 255 255 / 0.6);
   transform: translateY(-1px);
 }
 
