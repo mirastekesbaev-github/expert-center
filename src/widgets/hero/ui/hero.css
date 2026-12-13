@@ -1,5 +1,7 @@
 .hero {
   position: relative;
+  /* The next section overlaps by a pixel, so rounding never shows a dark seam. */
+  margin-bottom: -1px;
   height: 920px;
   overflow: hidden;
   background: var(--dark);
@@ -23,8 +25,37 @@
   background:
     linear-gradient(180deg, rgb(17 18 18 / 0.63) 0, rgb(17 18 18 / 0) 93px),
     radial-gradient(600px 335px at 50% 50%, rgb(12 11 10 / 0.68), rgb(12 11 10 / 0.52) 43%, rgb(12 11 10 / 0.22) 72%, rgb(12 11 10 / 0)),
-    linear-gradient(180deg, rgb(12 11 10 / 0.72) 0, rgb(12 11 10 / 0.53) 24%, rgb(12 11 10 / 0.32) 43%, rgb(12 11 10 / 0.1) 60%, rgb(12 11 10 / 0) 82%),
-    linear-gradient(180deg, rgb(247 247 245 / 0) calc(100% - 58px), rgb(247 247 245 / 0.24) calc(100% - 26px), var(--grey) 100%);
+    linear-gradient(180deg, rgb(12 11 10 / 0.72) 0, rgb(12 11 10 / 0.53) 24%, rgb(12 11 10 / 0.32) 43%, rgb(12 11 10 / 0.1) 60%, rgb(12 11 10 / 0) 82%);
+}
+
+/* Fade into the light services section. A tall fade with many eased stops
+   (ease-in-out) instead of a short linear one, so no bands are visible. */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--hero-fade, 240px);
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgb(247 247 245 / 0) 0%,
+    rgb(247 247 245 / 0.013) 8.1%,
+    rgb(247 247 245 / 0.049) 15.5%,
+    rgb(247 247 245 / 0.104) 22.5%,
+    rgb(247 247 245 / 0.175) 29%,
+    rgb(247 247 245 / 0.259) 35.3%,
+    rgb(247 247 245 / 0.352) 41.2%,
+    rgb(247 247 245 / 0.45) 47.1%,
+    rgb(247 247 245 / 0.55) 52.9%,
+    rgb(247 247 245 / 0.648) 58.8%,
+    rgb(247 247 245 / 0.741) 64.7%,
+    rgb(247 247 245 / 0.825) 71%,
+    rgb(247 247 245 / 0.896) 77.5%,
+    rgb(247 247 245 / 0.951) 84.5%,
+    rgb(247 247 245 / 0.987) 90%,
+    var(--grey) 97%
+  );
 }
 
 .hero__content {
@@ -72,6 +103,10 @@
 }
 
 @media (max-width: 700px) {
+  .hero {
+    --hero-fade: 180px;
+  }
+
   /* Full screen on phones: svh ignores the collapsing address bar, so the
      hero does not jump while scrolling. */
   .hero {
