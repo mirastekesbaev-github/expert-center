@@ -32,6 +32,13 @@ r=$(fetch "$base/login.php")
 [[ $(code_of "$r") == 200 && $r == *'name="password"'* ]] || fail "the login page must answer with the form"
 [[ $r != *'<?php'* && $r != *"stage-auth.config"* ]] || fail "PHP is not running: the page shows its source"
 [[ $r == *"url('/assets/onest-"* ]] || fail "the login page must load the site's font"
+[[ $r == *'lang="ru"'* && $r == *'Вход для просмотра'* && $r == *'aria-label="Қазақша"'* ]] || fail "the login page must be in Russian with the language switcher"
+r=$(fetch "$base/login.php?next=/kz/")
+[[ $r == *'lang="kk"'* && $r == *'Көру үшін кіру'* && $r == *'name="lang" value="kk"'* ]] || fail "from /kz/ the login page must be in Kazakh"
+r=$(fetch "$base/login.php?lang=kk&next=/")
+[[ $r == *'Көру үшін кіру'* && $r == *'name="next" value="/kz/"'* ]] || fail "switching to Kazakh must also lead back to the Kazakh site"
+r=$(fetch "$base/login.php?lang=ru&next=/kz/")
+[[ $r == *'Вход для просмотра'* && $r == *'name="next" value="/"'* ]] || fail "switching to Russian must lead back to the Russian site"
 [[ $(code_of "$(fetch "$base/favicon.svg")") == 200 ]] || fail "the icon must stay open for the login page"
 [[ $(code_of "$(fetch "$base/media/hero.webp")") == 200 ]] || fail "the background must stay open for the login page"
 
