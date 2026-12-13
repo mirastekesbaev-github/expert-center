@@ -1,17 +1,10 @@
 .footer {
   background: var(--grey);
-  padding-block: 28px;
+  padding-block: 36px;
+}
+
+.footer__bottom {
   text-align: center;
   font-size: 14px;
   color: var(--muted);
-}
-
-/* On phones the floating buttons sit in the bottom-right corner: keep the
-   line clear of them. */
-@media (max-width: 700px) {
-  .footer {
-    padding-block: 24px;
-    padding-right: 72px;
-    text-align: left;
-  }
 }

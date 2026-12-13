@@ -10,9 +10,11 @@ export function Footer() {
   return (
     <footer className="footer">
       <div className="container">
-        <p>
-          © {year} Expert Center. {rights[useLocale()]}
-        </p>
+        <div className="footer__bottom">
+          <p>
+            © {year} Expert Center. {rights[useLocale()]}
+          </p>
+        </div>
       </div>
     </footer>
   )
