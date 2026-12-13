@@ -26,8 +26,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   color: var(--brand);
   transition:
@@ -61,7 +61,10 @@
 }
 
 .floating-socials__link svg {
-  stroke-width: 1.8;
+  /* The glyphs fill about 60% of their 24px box: 40px gives a ~25px icon. */
+  width: 40px;
+  height: 40px;
+  stroke-width: 1.45;
 }
 
 /* WhatsApp is the main way to write: a faint ring breathes around it. */
@@ -134,8 +137,13 @@
   }
 
   .floating-socials__link {
-    width: 44px;
-    height: 44px;
+    width: 50px;
+    height: 50px;
+  }
+
+  .floating-socials__link svg {
+    width: 36px;
+    height: 36px;
   }
 
   /* No hover on touch screens. */

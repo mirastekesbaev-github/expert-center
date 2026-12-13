@@ -22,7 +22,7 @@ export function FloatingSocials() {
           rel="noopener noreferrer"
           aria-label={t[name]}
         >
-          <SocialIcon name={name} size={24} />
+          <SocialIcon name={name} size={40} />
           <span className="floating-socials__label" aria-hidden>
             {t[name]}
           </span>
