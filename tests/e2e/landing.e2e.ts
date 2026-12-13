@@ -252,3 +252,14 @@ test('social buttons know whether they float over the hero or a light section', 
   await heroUnderButton()
   await expect.poll(surface, { timeout: 4000 }).toBe(overHero)
 })
+
+test('in the "about" section the text comes before the picture when stacked', async ({ page }) => {
+  for (const row of ['.about__row--terms', '.about__row--check']) {
+    const text = page.locator(`${row} .about__text`)
+    const picture = page.locator(`${row} > :not(.about__text)`)
+    await text.scrollIntoViewIfNeeded()
+    const [textBox, pictureBox] = [await text.boundingBox(), await picture.boundingBox()]
+    const stacked = Math.abs(textBox!.x - pictureBox!.x) < 40
+    if (stacked) expect(textBox!.y).toBeLessThan(pictureBox!.y)
+  }
+})

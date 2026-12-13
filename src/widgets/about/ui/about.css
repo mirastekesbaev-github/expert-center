@@ -96,7 +96,8 @@
     gap: 44px;
   }
 
-  .about__row--check .about__text {
+  /* Stacked, the text always comes first and the picture after it. */
+  .about__text {
     order: -1;
   }
 }
