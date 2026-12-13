@@ -119,6 +119,33 @@ test('reviews carousel moves forward and back', async ({ page }) => {
   await expect(first).toHaveText('Айгерим К.')
 })
 
+test('reviews slide smoothly to the side of the click', async ({ page }) => {
+  await page.locator('#reviews').scrollIntoViewIfNeeded()
+  const slide = () =>
+    page.evaluate(() => {
+      const card = document.querySelector<HTMLElement>('.review[data-position="0"]')!
+      const animation = card.getAnimations()[0]
+      animation?.pause()
+      const shift = new DOMMatrix(getComputedStyle(card).transform).m41
+      animation?.play()
+      return { running: Boolean(animation), shift, ghosts: document.querySelectorAll('.review--leaving').length }
+    })
+
+  // "next": the row comes from the right, the first card leaves to the left
+  await page.getByRole('button', { name: 'Следующий отзыв' }).click()
+  const next = await slide()
+  expect(next.running).toBe(true)
+  expect(next.shift).toBeGreaterThan(0)
+  expect(next.ghosts).toBe(1)
+  await expect(page.locator('.review--leaving')).toHaveCount(0)
+
+  // "previous": the row comes from the left
+  await page.getByRole('button', { name: 'Предыдущий отзыв' }).click()
+  const previous = await slide()
+  expect(previous.running).toBe(true)
+  expect(previous.shift).toBeLessThan(0)
+})
+
 test('shows as many reviews as the layout fits', async ({ page }, testInfo) => {
   const expected = { desktop: 3, tablet: 2, mobile: 1 }[testInfo.project.name] ?? 3
   await page.locator('#reviews').scrollIntoViewIfNeeded()

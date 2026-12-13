@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { ReviewCard, reviews } from '@/entities/review'
 import { useLocale } from '@/shared/i18n'
 import { ArrowLeft, ArrowRight } from '@/shared/ui'
+import { slideIn, slideOut } from '../lib/slide'
 import './reviews.css'
 
 const texts = {
@@ -11,12 +12,24 @@ const texts = {
 
 export function Reviews() {
   const t = texts[useLocale()]
-  const [start, setStart] = useState(0)
+  // `direction` is the way the last click moved the row: 1, -1 or 0.
+  // A new object on every click, so the effect below runs for each of them.
+  const [slide, setSlide] = useState({ start: 0, direction: 0 })
+  const { start } = slide
   const count = reviews.length
   // Cards are rotated so the carousel never runs out on any screen width;
   // CSS decides how many of them are visible (3 / 2 / 1).
   const ordered = reviews.map((_, i) => reviews[(start + i) % count])
-  const move = (step: number) => setStart((value) => (value + step + count) % count)
+  const listRef = useRef<HTMLUListElement>(null)
+  const move = (step: number) => {
+    slideOut(listRef.current, step)
+    setSlide((value) => ({ start: (value.start + step + count) % count, direction: step }))
+  }
+
+  // After the cards are rotated, slide the row into place.
+  useLayoutEffect(() => {
+    slideIn(listRef.current, slide.direction)
+  }, [slide])
 
   return (
     <section className="section reviews" id="reviews">
@@ -29,7 +42,7 @@ export function Reviews() {
           <button type="button" className="round-button reviews__prev" aria-label={t.prev} onClick={() => move(-1)}>
             <ArrowLeft />
           </button>
-          <ul className="reviews__list" aria-live="polite">
+          <ul ref={listRef} className="reviews__list" aria-live="polite">
             {ordered.map((review, index) => (
               <ReviewCard key={review.name} review={review} position={index} />
             ))}
