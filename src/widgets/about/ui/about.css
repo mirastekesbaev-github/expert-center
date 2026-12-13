@@ -1,5 +1,5 @@
 .about {
-  padding-block: 52px 82px;
+  padding-block: var(--anchor-gap) 82px;
   display: grid;
   gap: 104px;
 }
@@ -103,7 +103,7 @@
 
 @media (max-width: 700px) {
   .about {
-    padding-block: 40px 64px;
+    padding-block: var(--anchor-gap) 64px;
     gap: 64px;
   }
 }

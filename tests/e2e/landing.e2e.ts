@@ -133,3 +133,30 @@ test('page scrolls smoothly with Lenis', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Lenis leaves touch scrolling to the browser')
   await expect(page.locator('html')).toHaveClass(/lenis/)
 })
+
+// Every menu jump leaves the same gap above the section's content as
+// «О центре» has (its top padding equals --anchor-gap).
+for (const [id, label] of [
+  ['services', 'Услуги'],
+  ['brands', 'Бренды'],
+  ['about', 'О центре'],
+  ['process', 'Процесс'],
+  ['contacts', 'Контакты'],
+] as const) {
+  test(`menu link «${label}» leaves the same gap above the content as «О центре»`, async ({ page, isMobile }, testInfo) => {
+    const compact = isMobile || testInfo.project.name === 'tablet'
+    if (compact) await page.getByRole('button', { name: 'Открыть меню' }).click()
+    const menu = page.getByRole('navigation', { name: compact ? 'Мобильное меню' : 'Основное меню' })
+    await menu.getByRole('link', { name: label, exact: true }).click()
+    const miss = () =>
+      page.locator(`#${id}`).evaluate((el) => {
+        const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--anchor-gap'))
+        const contentTop = el.getBoundingClientRect().top + parseFloat(getComputedStyle(el).paddingTop)
+        return Math.round(Math.abs(contentTop - gap))
+      })
+    await expect.poll(miss, { timeout: 4000 }).toBeLessThanOrEqual(1)
+    // and it stays there once the smooth scroll has settled
+    await page.waitForTimeout(600)
+    expect(await miss()).toBeLessThanOrEqual(1)
+  })
+}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { contacts, navigation } from '@/shared/config'
-import { lockScroll } from '@/shared/lib'
+import { lockScroll, scrollToSection } from '@/shared/lib'
 import { Close, Globe, Menu } from '@/shared/ui'
 import './header.css'
 
@@ -52,7 +52,16 @@ export function Header() {
       <div id="mobile-menu" className="mobile-menu" data-open={open} hidden={!open}>
         <nav aria-label="Мобильное меню">
           {navigation.map((item) => (
-            <a key={item.id} href={`#${item.id}`} onClick={() => setOpen(false)}>
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              onClick={(event) => {
+                // Close first, scroll once the page is unlocked and laid out again.
+                event.preventDefault()
+                setOpen(false)
+                requestAnimationFrame(() => scrollToSection(item.id))
+              }}
+            >
               {item.label}
             </a>
           ))}

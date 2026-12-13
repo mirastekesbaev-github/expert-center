@@ -1,4 +1,8 @@
 :root {
+  /* Gap between the top of the screen and a section's content after a menu
+     jump. «О центре» uses it as its top padding, so it lands on its edge. */
+  --anchor-gap: 52px;
+
   --ink: #252322;
   --body: #625b54;
   --muted: #8b857e;
@@ -33,9 +37,12 @@
 }
 
 /* Smooth scrolling comes from Lenis (shared/lib/smooth-scroll.ts); a CSS
-   scroll-behavior would fight it. */
+   scroll-behavior would fight it. Menu links put a section's top edge
+   exactly at the top of the screen, so there is no scroll-padding.
+   The scrollbar gutter stays reserved, so locking the page under the mobile
+   menu does not shift the layout. */
 html {
-  scroll-padding-top: 24px;
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -243,6 +250,7 @@ button {
 
 @media (max-width: 700px) {
   :root {
+    --anchor-gap: 40px;
     --pad: 20px;
     --section: 64px;
     --title: 32px;
