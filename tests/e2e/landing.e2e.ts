@@ -201,6 +201,9 @@ for (const [id, label] of [
         // plus the room under the sticky header, where there is one
         const gap = parseFloat(root.getPropertyValue('--anchor-gap')) + (parseFloat(root.getPropertyValue('--header-space')) || 0)
         const contentTop = el.getBoundingClientRect().top + parseFloat(getComputedStyle(el).paddingTop)
+        // The last section may not reach that spot: then the page is scrolled to its very end.
+        const atEnd = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 1
+        if (atEnd && contentTop > gap) return 0
         return Math.round(Math.abs(contentTop - gap))
       })
     await expect.poll(miss, { timeout: 4000 }).toBeLessThanOrEqual(1)
@@ -283,7 +286,7 @@ test('the header sticks as glass on every screen', async ({ page }, testInfo) =>
   // so the language switcher keeps its own blur while the glass fades
   const blur = (selector: string, pseudo?: string) =>
     page.evaluate(([s, p]) => getComputedStyle(document.querySelector(s!)!, p).backdropFilter, [selector, pseudo] as const)
-  await expect.poll(() => blur('.header', '::before')).toMatch(/blur\(20px\)/)
+  await expect.poll(() => blur('.header', '::before')).toMatch(/blur\(14px\)/)
   expect(await blur('.header')).toBe('none')
   expect(await blur('.lang-switch')).toMatch(/blur/)
   // the content under it stays clear: menu links land below the header

@@ -37,7 +37,7 @@ export function HomePage() {
         <Reviews />
         <Contacts />
       </main>
-      <Footer onPick={pickService} />
+      <Footer />
       <FloatingSocials />
     </>
   )
