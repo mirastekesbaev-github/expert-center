@@ -51,6 +51,13 @@
   border-color: transparent;
   color: #fff;
   transform: translateY(-2px) scale(1.06);
+  /* No light rim on top of the filled circle, just a soft shadow below. */
+  box-shadow: 0 12px 26px rgb(30 24 18 / 0.18);
+}
+
+.floating-socials__link--whatsapp:hover::before {
+  animation: none;
+  opacity: 0;
 }
 
 .floating-socials__link--instagram:hover {
@@ -66,7 +73,12 @@
   /* The glyphs fill about 60% of their 24px box: 40px gives a ~25px icon. */
   width: 40px;
   height: 40px;
-  stroke-width: 1.45;
+  stroke-width: 1.1;
+}
+
+/* Optical centering: the plane's weight sits up and to the right. */
+.floating-socials__link--telegram svg {
+  translate: -1.5px 1px;
 }
 
 /* WhatsApp is the main way to write: a faint ring breathes around it. */
