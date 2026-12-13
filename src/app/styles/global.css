@@ -57,6 +57,9 @@
    menu does not shift the layout. */
 html {
   scrollbar-gutter: stable;
+  /* No blue flash on tap in mobile browsers: buttons and links have their
+     own pressed and hover states (keyboard focus keeps its outline). */
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
