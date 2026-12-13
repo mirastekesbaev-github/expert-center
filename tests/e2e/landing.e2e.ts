@@ -312,6 +312,9 @@ test('the mobile menu opens and closes with an animation', async ({ page }, test
   await expect(menu).toHaveCSS('opacity', '1')
   await expect(menu).toHaveCSS('border-top-left-radius', '32px')
   await expect(menu).toHaveCSS('backdrop-filter', /blur/)
+  // hours and socials below the list
+  await expect(page.locator('.mobile-menu__hours')).toContainText('9:00–18:00')
+  await expect(page.locator('.mobile-menu__socials').getByRole('link')).toHaveCount(3)
   // the last row arrives after the first ones
   await expect(nav.getByRole('link', { name: 'Контакты', exact: true })).toHaveCSS('opacity', '1')
 

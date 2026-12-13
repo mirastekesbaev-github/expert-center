@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { LanguageSwitcher } from '@/features/switch-language'
-import { contacts, navigation, type SectionId } from '@/shared/config'
+import { contacts, navigation, socials, type SectionId } from '@/shared/config'
 import { useLocale } from '@/shared/i18n'
 import { lockScroll, scrollToSection } from '@/shared/lib'
-import { ArrowRight, Close, Menu } from '@/shared/ui'
+import { ArrowRight, Close, Menu, SocialIcon } from '@/shared/ui'
 import './header.css'
 
 const texts = {
@@ -137,6 +137,24 @@ export function Header() {
             </a>
           ))}
         </nav>
+        {/* Below the list: opening hours and the socials. */}
+        <div className="mobile-menu__footer" style={{ '--i': navigation.length } as CSSProperties}>
+          {/* "Ежедневно 9:00–18:00, вс — выходной" on two lines: hours, day off. */}
+          <p className="mobile-menu__hours">
+            {contacts.hoursShort[locale].split(', ').map((part) => (
+              <span key={part}>{part}</span>
+            ))}
+          </p>
+          <ul className="mobile-menu__socials">
+            {socials.map(({ name, href }) => (
+              <li key={name}>
+                <a href={href} target="_blank" rel="noopener noreferrer" aria-label={name}>
+                  <SocialIcon name={name} size={18} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </header>
   )

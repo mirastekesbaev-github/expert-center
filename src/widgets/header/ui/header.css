@@ -131,7 +131,7 @@
 .mobile-menu {
   position: fixed;
   inset: 92px 12px auto;
-  padding: 10px;
+  padding: 4px 10px;
   border-radius: 32px;
   color: var(--ink);
   background: linear-gradient(180deg, rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.62));
@@ -170,11 +170,11 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 16px 14px 16px 18px;
+  gap: 14px;
+  padding: 11px 12px 11px 18px;
   border-radius: 22px;
-  font-size: 19px;
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 500;
   letter-spacing: -0.01em;
   transition: background-color 0.25s ease;
 }
@@ -191,9 +191,9 @@
 }
 
 .mobile-menu__index {
-  min-width: 22px;
-  font-size: 12px;
-  font-weight: 600;
+  min-width: 20px;
+  font-size: 11px;
+  font-weight: 500;
   letter-spacing: 0.08em;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
@@ -202,8 +202,8 @@
 .mobile-menu__arrow {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   margin-left: auto;
   border-radius: 50%;
   background: rgb(37 35 34 / 0.06);
@@ -231,9 +231,53 @@
   opacity: 0;
 }
 
+.mobile-menu__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 6px;
+  padding: 12px 8px 4px 18px;
+  border-top: 1px solid rgb(37 35 34 / 0.08);
+}
+
+.mobile-menu__hours {
+  display: grid;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--body);
+}
+
+.mobile-menu__hours span + span {
+  color: var(--muted);
+}
+
+.mobile-menu__socials {
+  display: flex;
+  gap: 6px;
+}
+
+.mobile-menu__socials a {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.7);
+  border: 1px solid rgb(255 255 255 / 0.9);
+  box-shadow: 0 2px 8px rgb(37 35 34 / 0.08);
+  color: var(--ink);
+  transition: background-color 0.25s ease;
+}
+
+.mobile-menu__socials a:active {
+  background: #fff;
+}
+
 /* The rows fade and slide in one after another when the menu opens, and
    all leave together, quickly, when it closes. */
-.mobile-menu__link {
+.mobile-menu__link,
+.mobile-menu__footer {
   opacity: 0;
   translate: 0 -8px;
   transition:
@@ -242,7 +286,7 @@
     translate 0.2s ease;
 }
 
-.mobile-menu[data-open='true'] .mobile-menu__link {
+.mobile-menu[data-open='true'] :is(.mobile-menu__link, .mobile-menu__footer) {
   opacity: 1;
   translate: 0;
   transition:
@@ -254,7 +298,8 @@
 @media (prefers-reduced-motion: reduce) {
   .mobile-menu,
   .mobile-menu[data-open='true'],
-  .mobile-menu__link {
+  .mobile-menu__link,
+  .mobile-menu__footer {
     transform: none;
     translate: none;
     transition-duration: 0s;
