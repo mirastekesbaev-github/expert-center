@@ -236,35 +236,9 @@
   opacity: 0;
 }
 
-.mobile-menu__actions {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 8px;
-  margin-top: 8px;
-  padding: 10px 4px 4px;
-  border-top: 1px solid rgb(37 35 34 / 0.08);
-}
-
-.mobile-menu__actions .button {
-  justify-content: center;
-}
-
-.mobile-menu__call {
-  gap: 8px;
-  padding-inline: 20px;
-  background: rgb(37 35 34 / 0.06);
-  border: 1px solid rgb(37 35 34 / 0.08);
-  color: var(--ink);
-}
-
-.mobile-menu__call:hover {
-  background: rgb(37 35 34 / 0.1);
-}
-
 /* The rows fade and slide in one after another when the menu opens, and
    all leave together, quickly, when it closes. */
-.mobile-menu__link,
-.mobile-menu__actions {
+.mobile-menu__link {
   opacity: 0;
   translate: 0 -8px;
   transition:
@@ -273,7 +247,7 @@
     translate 0.2s ease;
 }
 
-.mobile-menu[data-open='true'] :is(.mobile-menu__link, .mobile-menu__actions) {
+.mobile-menu[data-open='true'] .mobile-menu__link {
   opacity: 1;
   translate: 0;
   transition:
@@ -285,8 +259,7 @@
 @media (prefers-reduced-motion: reduce) {
   .mobile-menu,
   .mobile-menu[data-open='true'],
-  .mobile-menu__link,
-  .mobile-menu__actions {
+  .mobile-menu__link {
     transform: none;
     translate: none;
     transition-duration: 0s;
@@ -327,9 +300,5 @@
 
   .mobile-menu {
     inset: 78px 10px auto;
-  }
-
-  .mobile-menu__actions {
-    grid-template-columns: 1fr;
   }
 }

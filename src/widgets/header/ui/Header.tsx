@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { LanguageSwitcher } from '@/features/switch-language'
-import { contacts, navigation, phoneUrl, type SectionId } from '@/shared/config'
+import { contacts, navigation, type SectionId } from '@/shared/config'
 import { useLocale } from '@/shared/i18n'
 import { lockScroll, scrollToSection } from '@/shared/lib'
-import { ArrowRight, Close, Menu, Phone } from '@/shared/ui'
+import { ArrowRight, Close, Menu } from '@/shared/ui'
 import './header.css'
 
 const texts = {
@@ -12,16 +12,12 @@ const texts = {
     mobile: 'Мобильное меню',
     open: 'Открыть меню',
     close: 'Закрыть меню',
-    call: 'Позвонить',
-    cta: 'Записаться на диагностику',
   },
   kk: {
     main: 'Негізгі мәзір',
     mobile: 'Мобильді мәзір',
     open: 'Мәзірді ашу',
     close: 'Мәзірді жабу',
-    call: 'Қоңырау шалу',
-    cta: 'Диагностикаға жазылу',
   },
 }
 
@@ -130,22 +126,6 @@ export function Header() {
             </a>
           ))}
         </nav>
-        <div className="mobile-menu__actions" style={{ '--i': navigation.length } as CSSProperties}>
-          <a className="button mobile-menu__call" href={phoneUrl}>
-            <Phone size={16} />
-            {t.call}
-          </a>
-          <a
-            className="button button--amber"
-            href="#request"
-            onClick={(event) => {
-              event.preventDefault()
-              goTo('request')
-            }}
-          >
-            {t.cta}
-          </a>
-        </div>
       </div>
     </header>
   )

@@ -141,9 +141,7 @@ describe('HomePage language versions', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Тұрмыстық техниканыжөндеу')
     expect(screen.getByRole('navigation', { name: 'Негізгі мәзір' })).toHaveTextContent('Қызметтер')
     expect(screen.getByRole('button', { name: 'Толығырақ: Шаңсорғыштар' })).toBeInTheDocument()
-    for (const call of screen.getAllByRole('link', { name: 'Қоңырау шалу' })) {
-      expect(call).toHaveAttribute('href', expect.stringMatching(/^tel:/))
-    }
+    expect(screen.getByRole('link', { name: 'Қоңырау шалу' })).toHaveAttribute('href', expect.stringMatching(/^tel:/))
 
     await userEvent.click(screen.getByRole('link', { name: 'Русский' }))
     expect(window.location.pathname).toBe('/')

@@ -310,7 +310,6 @@ test('the mobile menu opens and closes with an animation', async ({ page }, test
   await expect(menu).toHaveCSS('backdrop-filter', /blur/)
   // the last row arrives after the first ones
   await expect(nav.getByRole('link', { name: 'Контакты', exact: true })).toHaveCSS('opacity', '1')
-  await expect(page.locator('.mobile-menu__actions').getByRole('link', { name: 'Записаться на диагностику' })).toBeVisible()
 
   // closing fades it out first, then hides it
   await burger.click()
