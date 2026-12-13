@@ -43,6 +43,17 @@ test('menu links scroll to their sections', async ({ page, isMobile }, testInfo)
   if (compact) await expect(menu).toBeHidden()
 })
 
+test('the whole service card is clickable', async ({ page }) => {
+  const card = page.locator('.service-card').filter({ hasText: 'Пылесосы' })
+  await card.scrollIntoViewIfNeeded()
+  await expect(card).toHaveCSS('cursor', 'pointer')
+  // a click on the photo, not on the "Подробнее" button
+  await card.click({ position: { x: 40, y: 60 } })
+  const problem = page.getByLabel('Что случилось с техникой?')
+  await expect(problem).toBeInViewport()
+  await expect(problem).toHaveValue('Пылесосы: ')
+})
+
 test('a service card fills in the request form', async ({ page }) => {
   await page.getByRole('button', { name: 'Подробнее: Кухонная техника' }).click()
   const problem = page.getByLabel('Что случилось с техникой?')

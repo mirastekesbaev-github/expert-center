@@ -1,7 +1,12 @@
 /* Figma: photo box 308.5 × 231 (beige backdrop from y = 32, radius 18 on
    top), white caption below with radius 18 on the bottom. */
 
+/* The whole card is clickable: the "Подробнее" button stretches over it
+   (::after below), so the card stays one button for keyboards and screen
+   readers. */
 .service-card {
+  position: relative;
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -85,7 +90,33 @@
   color: #744023;
 }
 
-.service-card__more:hover .round-arrow {
+.service-card__more {
+  cursor: pointer;
+}
+
+.service-card__more::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 18px;
+}
+
+.service-card__more:focus-visible {
+  outline: none;
+}
+
+.service-card__more:focus-visible::after {
+  outline: 2px solid var(--amber);
+  outline-offset: 4px;
+}
+
+.service-card:hover .round-arrow,
+.service-card:has(:focus-visible) .round-arrow {
   transform: translateX(3px);
   background: var(--accent);
+}
+
+.service-card:has(:focus-visible) {
+  transform: translateY(-4px);
 }
