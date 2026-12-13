@@ -83,7 +83,145 @@
 .hero__actions {
   display: flex;
   justify-content: center;
-  gap: 12px;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+/* The two hero buttons are the main actions of the page, so they glow a
+   little and catch the eye with a slow, quiet motion. */
+.hero__actions .button {
+  height: 58px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.hero__cta {
+  position: relative;
+  overflow: hidden;
+  padding-inline: 32px;
+  box-shadow:
+    0 10px 30px rgb(247 165 72 / 0.45),
+    0 0 0 1px rgb(255 255 255 / 0.25) inset;
+  transition:
+    background-color 0.2s,
+    box-shadow 0.3s,
+    transform 0.2s;
+}
+
+.hero__cta:hover {
+  box-shadow:
+    0 14px 40px rgb(247 165 72 / 0.6),
+    0 0 0 1px rgb(255 255 255 / 0.35) inset;
+  transform: translateY(-1px);
+}
+
+/* A soft light sweeps across the button every few seconds. */
+.hero__cta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: hero-shine 4.5s ease-in-out 1.6s infinite;
+  pointer-events: none;
+}
+
+.hero__cta svg {
+  transition: transform 0.25s;
+}
+
+.hero__cta:hover svg {
+  transform: translateX(3px);
+}
+
+@keyframes hero-shine {
+  0% {
+    transform: translateX(-120%);
+  }
+  35%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+.hero__call {
+  gap: 10px;
+  padding-inline: 10px 26px;
+  background-color: rgb(255 255 255 / 0.1);
+  border-color: rgb(255 255 255 / 0.38);
+}
+
+.hero__call:hover {
+  background-color: rgb(255 255 255 / 0.2);
+  border-color: rgb(255 255 255 / 0.6);
+  transform: translateY(-1px);
+}
+
+/* The phone sits in a light circle with a ring that pulses outwards. */
+.hero__call-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+}
+
+.hero__call-icon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgb(255 255 255 / 0.7);
+  animation: hero-ring 2.4s ease-out infinite;
+}
+
+.hero__call-icon svg {
+  animation: hero-ring-icon 2.4s ease-in-out infinite;
+}
+
+@keyframes hero-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  70%,
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+/* A short "ringing" shake at the start of every pulse. */
+@keyframes hero-ring-icon {
+  0%,
+  24%,
+  100% {
+    transform: rotate(0);
+  }
+  4%,
+  12%,
+  20% {
+    transform: rotate(-14deg);
+  }
+  8%,
+  16% {
+    transform: rotate(14deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__cta::after,
+  .hero__call-icon::before,
+  .hero__call-icon svg {
+    animation: none;
+  }
+
+  .hero__call-icon::before {
+    display: none;
+  }
 }
 
 .hero__lead {
@@ -109,8 +247,21 @@
 }
 
 @media (max-width: 700px) {
+  .hero__actions {
+    gap: 10px;
+  }
+
+  .hero__actions .button {
+    height: 54px;
+    font-size: 15px;
+  }
+
+  .hero__cta {
+    padding-inline: 24px;
+  }
+
   .hero__call {
-    width: 52px;
+    width: 54px;
     padding: 0;
   }
 

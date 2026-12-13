@@ -41,10 +41,12 @@ export function Hero({ header }: { header: ReactNode }) {
         <div className="hero__actions" data-reveal {...revealDelay(4, 120)}>
           {/* On phones only the icon is shown; the name stays for screen readers. */}
           <a className="button button--glass hero__call" href={phoneUrl} aria-label={hero.call}>
-            <Phone />
+            <span className="hero__call-icon" aria-hidden>
+              <Phone size={18} />
+            </span>
             <span className="hero__call-label">{hero.call}</span>
           </a>
-          <a className="button button--amber" href="#request">
+          <a className="button button--amber hero__cta" href="#request">
             {hero.cta}
             <ArrowRight />
           </a>
