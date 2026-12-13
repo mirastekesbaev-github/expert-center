@@ -171,9 +171,10 @@ test('social buttons float in the bottom-right corner while scrolling', async ({
     // stacked top to bottom: WhatsApp, Telegram, Instagram
     expect(boxes[0].y).toBeLessThan(boxes[1].y)
     expect(boxes[1].y).toBeLessThan(boxes[2].y)
-    const last = boxes[2]
-    expect(viewport.width - (last.x + last.width)).toBeLessThanOrEqual(45)
-    expect(viewport.height - (last.y + last.height)).toBeLessThanOrEqual(45)
+    // the glass capsule holding them sits in the corner (plus the scrollbar on desktop)
+    const capsule = (await group.boundingBox())!
+    expect(viewport.width - (capsule.x + capsule.width)).toBeLessThanOrEqual(45)
+    expect(viewport.height - (capsule.y + capsule.height)).toBeLessThanOrEqual(30)
   }
   await expect(links.first()).toBeVisible()
   await page.waitForTimeout(1200)
