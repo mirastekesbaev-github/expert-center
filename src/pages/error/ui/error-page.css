@@ -103,6 +103,66 @@
     0 0 0 1px rgb(255 255 255 / 0.25) inset;
 }
 
+/* «Позвонить» like in the hero: the phone in a white circle that rings,
+   with a ring pulsing outwards. */
+.error-page__call {
+  gap: 10px;
+  padding-inline: 10px 26px;
+}
+
+.error-page__call-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+}
+
+.error-page__call-icon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgb(255 255 255 / 0.7);
+  animation: error-page-ring 2.4s ease-out infinite;
+}
+
+.error-page__call-icon svg {
+  animation: error-page-ring-icon 2.4s ease-in-out infinite;
+}
+
+@keyframes error-page-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  70%,
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+@keyframes error-page-ring-icon {
+  0%,
+  24%,
+  100% {
+    transform: rotate(0);
+  }
+  4%,
+  12%,
+  20% {
+    transform: rotate(-14deg);
+  }
+  8%,
+  16% {
+    transform: rotate(14deg);
+  }
+}
+
 .error-page__home svg {
   transition: transform 0.25s;
 }
@@ -137,17 +197,26 @@
     font-size: 15px;
   }
 
-  .error-page__actions {
-    flex-direction: column;
-    align-self: stretch;
-    width: 100%;
-    max-width: 320px;
-    justify-self: center;
+  /* Buttons keep their own width; on narrow phones the second one wraps
+     below, centred. */
+  .error-page__actions .button {
+    height: 52px;
+    padding-inline: 22px;
+    font-size: 15px;
+  }
+
+  .error-page__actions .error-page__call {
+    padding-inline: 8px 20px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .error-page__content {
+  .error-page__content,
+  .error-page__call-icon svg {
     animation: none;
+  }
+
+  .error-page__call-icon::before {
+    display: none;
   }
 }

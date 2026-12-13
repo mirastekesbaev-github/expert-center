@@ -32,13 +32,16 @@ export function ErrorPage({ code }: { code: ErrorCode }) {
         <h1 className="error-page__title">{t.title}</h1>
         <p className="error-page__lead">{t.lead}</p>
         <div className="error-page__actions">
+          {/* As in the hero: «Позвонить» first, with the ringing phone. */}
+          <a className="button button--glass error-page__call" href={phoneUrl}>
+            <span className="error-page__call-icon" aria-hidden>
+              <Phone size={18} />
+            </span>
+            {t.call}
+          </a>
           <a className="button button--amber error-page__home" href={localePath(locale)}>
             {t.home}
             <ArrowRight size={18} />
-          </a>
-          <a className="button button--glass" href={phoneUrl}>
-            <Phone size={18} />
-            {t.call}
           </a>
         </div>
       </div>
