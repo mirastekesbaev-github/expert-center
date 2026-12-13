@@ -355,3 +355,14 @@ test('a tap outside the mobile menu closes it', async ({ page }, testInfo) => {
   await page.mouse.click(40, viewport.height - 40)
   await expect(page.locator('#mobile-menu')).toBeHidden()
 })
+
+test('floating buttons fill on hover only where there is a real pointer', async ({ page }) => {
+  const whatsapp = page.locator('.floating-socials__link--whatsapp')
+  await expect(whatsapp).toBeVisible()
+  const canHover = await page.evaluate(() => matchMedia('(hover: hover)').matches)
+  const box = (await whatsapp.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  const fill = () => whatsapp.locator('.floating-socials__icon').evaluate((el) => getComputedStyle(el, '::after').opacity)
+  // on touch screens a tap leaves no "stuck" brand fill behind
+  await expect.poll(fill).toBe(canHover ? '1' : '0')
+})

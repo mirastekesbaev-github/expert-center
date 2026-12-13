@@ -75,10 +75,6 @@
   transition: opacity 0.45s ease;
 }
 
-.floating-socials__link:hover .floating-socials__icon::after {
-  opacity: 1;
-}
-
 .floating-socials__link--telegram {
   --brand: #229ed9;
 }
@@ -90,23 +86,8 @@
   display: none;
 }
 
-.floating-socials__link--phone:hover {
-  color: var(--ink);
-}
-
 .floating-socials__link--instagram {
   --brand: #d6249f;
-}
-
-/* On hover the white circle slowly fills with its brand color and the
-   glass ring brightens. Nothing moves or grows under the cursor. */
-.floating-socials__link:hover {
-  color: #fff;
-  border-color: var(--glass-hover-border);
-}
-
-.floating-socials__link[data-surface='light']:hover {
-  border-color: rgb(37 35 34 / 0.18);
 }
 
 .floating-socials__link[data-surface='dark'] {
@@ -114,10 +95,44 @@
   --wave-strength: 70%;
 }
 
-/* Under the cursor the waves take the brand color, on any background. */
-.floating-socials__link:hover {
-  --wave: var(--brand);
-  --wave-strength: 70%;
+/* On hover the white circle slowly fills with its brand color, the glass
+   ring brightens and the waves take the brand color. Nothing moves or
+   grows under the cursor. Only where there is a real pointer: on touch
+   screens a tapped button would otherwise stay "hovered" (filled) after
+   the tap; there the color shows only while the finger is down. */
+@media (hover: hover) {
+  .floating-socials__link:hover {
+    --wave: var(--brand);
+    --wave-strength: 70%;
+    color: #fff;
+    border-color: var(--glass-hover-border);
+  }
+
+  .floating-socials__link[data-surface='light']:hover {
+    border-color: rgb(37 35 34 / 0.18);
+  }
+
+  .floating-socials__link:hover .floating-socials__icon::after {
+    opacity: 1;
+  }
+
+  /* dark phone icon on amber */
+  .floating-socials__link--phone:hover {
+    color: var(--ink);
+  }
+}
+
+.floating-socials__link:active {
+  color: #fff;
+}
+
+.floating-socials__link--phone:active {
+  color: var(--ink);
+}
+
+.floating-socials__link:active .floating-socials__icon::after {
+  opacity: 1;
+  transition-duration: 0.1s;
 }
 
 .floating-socials__link--instagram .floating-socials__icon::after {
@@ -181,7 +196,13 @@
     transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.floating-socials__link:hover .floating-socials__label,
+@media (hover: hover) {
+  .floating-socials__link:hover .floating-socials__label {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+
 .floating-socials__link:focus-visible .floating-socials__label {
   opacity: 1;
   transform: translate(0, -50%);
