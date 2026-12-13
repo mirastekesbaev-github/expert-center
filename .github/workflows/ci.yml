@@ -104,10 +104,51 @@ jobs:
           path: test-results/
           retention-days: 7
 
+  # Stage is closed behind a login page (deploy/stage/login.php, PHP, and
+  # rules in .htaccess). Here it runs in a real Apache with PHP, the oldest
+  # and the newest version the hosting may have, with a throwaway password.
+  stage-gate:
+    name: Stage login (Apache + PHP ${{ matrix.php }})
+    needs: build
+    if: github.ref != 'refs/heads/master' && github.base_ref != 'master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        php: ['7.4', '8.3']
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@v7
+        with:
+          name: site
+          path: dist/
+      - name: Serve the stage build with the login in Apache
+        run: |
+          export STAGE_LOGIN=ci-client STAGE_PASSWORD="$(openssl rand -hex 16)"
+          node scripts/stage-gate.ts dist
+          docker run -d --name web -p 8080:80 -v "$PWD/dist:/var/www/html:ro" "php:${{ matrix.php }}-apache"
+          docker exec web bash -c "a2enmod rewrite headers >/dev/null && sed -i 's/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf && apache2ctl -k graceful"
+          for i in $(seq 20); do curl -s -o /dev/null http://localhost:8080/favicon.svg && break; sleep 1; done
+          # The site's own rule sends plain HTTP to HTTPS; this header says the request already is.
+          deploy/stage/test-gate.sh http://localhost:8080 -H 'X-Forwarded-Proto: https'
+      - name: Apache log
+        if: failure()
+        run: docker logs web
+
   deploy:
     name: Deploy to ${{ github.ref == 'refs/heads/master' && 'expert-center.kz' || 'stage.expert-center.kz' }}
-    needs: e2e
-    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/master')
+    needs: [e2e, stage-gate]
+    # stage-gate runs only for stage; for production it is skipped, which must
+    # not stop the deploy. Stage never deploys without it passing.
+    if: >-
+      !cancelled() && needs.e2e.result == 'success' &&
+      (needs.stage-gate.result == 'success' || (github.ref == 'refs/heads/master' && needs.stage-gate.result == 'skipped')) &&
+      github.event_name != 'pull_request' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/master')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment:
@@ -117,10 +158,32 @@ jobs:
       group: deploy-${{ github.ref_name }}
       cancel-in-progress: false
     steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
       - uses: actions/download-artifact@v7
         with:
           name: site
           path: dist/
+
+      # Stage only: the login page, the password hash and the .htaccess rules.
+      # The password comes from the secrets of the stage environment and is
+      # never stored; production gets none of it.
+      - name: Close stage behind the login
+        if: github.ref != 'refs/heads/master'
+        env:
+          STAGE_LOGIN: ${{ secrets.STAGE_LOGIN }}
+          STAGE_PASSWORD: ${{ secrets.STAGE_PASSWORD }}
+        run: node scripts/stage-gate.ts dist
+      - name: Make sure production has no login
+        if: github.ref == 'refs/heads/master'
+        run: |
+          test ! -e dist/login.php
+          test ! -e dist/stage-auth.config.php
+          ! grep -q 'login.php' dist/.htaccess
 
       - name: Install FTPS client
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
@@ -166,19 +229,37 @@ jobs:
           # Hashed assets and media first, the pages (/ and the Kazakh /kz/)
           # last: visitors never get a page that points at files not uploaded yet. Old hashed bundles
           # are removed from assets/, nothing else on the server is deleted.
+          # .htaccess goes after the rest, so on stage the login page is
+          # already there when the rules start sending visitors to it.
           ftp "
             cd '$REMOTE_DIR'
             mirror --reverse --delete --no-perms --parallel=4 dist/assets assets
-            mirror --reverse --no-perms --parallel=4 --exclude-glob index.html dist/ .
+            mirror --reverse --no-perms --parallel=4 --exclude-glob index.html --exclude-glob .htaccess dist/ .
+            put dist/.htaccess -o .htaccess
             mkdir -p -f kz
             put dist/kz/index.html -o kz/index.html
             put dist/index.html -o index.html
           "
 
-      - name: Smoke test
+      - name: Smoke test (stage, behind the login)
+        if: github.ref != 'refs/heads/master'
         env:
-          SITE_URL: ${{ github.ref == 'refs/heads/master' && 'https://expert-center.kz' || 'https://stage.expert-center.kz' }}
+          STAGE_LOGIN: ${{ secrets.STAGE_LOGIN }}
+          STAGE_PASSWORD: ${{ secrets.STAGE_PASSWORD }}
         run: |
+          for attempt in 1 2 3 4 5; do
+            deploy/stage/test-gate.sh https://stage.expert-center.kz && exit 0
+            sleep 10
+          done
+          exit 1
+
+      - name: Smoke test (production, open)
+        if: github.ref == 'refs/heads/master'
+        env:
+          SITE_URL: https://expert-center.kz
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL/login.php")
+          [ "$code" != 200 ] || { echo "Production must not have the stage login"; exit 1; }
           for attempt in 1 2 3 4 5; do
             if curl -fsS --max-time 20 "$SITE_URL/" | grep -q 'lang="ru"' && curl -fsS --max-time 20 "$SITE_URL/kz/" | grep -q 'lang="kk"'; then
               echo "Site is up: $SITE_URL"; exit 0
