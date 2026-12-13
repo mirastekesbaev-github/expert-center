@@ -183,3 +183,25 @@ test('social buttons float in the bottom-right corner while scrolling', async ({
   await page.waitForTimeout(1200)
   await check()
 })
+
+test('social buttons know whether they float over the hero or a light section', async ({ page }) => {
+  const whatsapp = page.getByRole('link', { name: 'Написать в WhatsApp' })
+  const surface = () => whatsapp.getAttribute('data-surface')
+  // Put the hero under the button, then a light section, then the hero again.
+  // (On a tall screen the hero may end above the buttons even at the top.)
+  const heroUnderButton = () =>
+    page.evaluate(() => {
+      window.scrollTo(0, 0)
+      const hero = document.getElementById('top')!.getBoundingClientRect()
+      const button = document.querySelector('.floating-socials__link')!.getBoundingClientRect()
+      const reachable = hero.bottom > button.top + button.height / 2
+      if (reachable) window.scrollBy(0, hero.bottom - (button.top + button.height / 2) - 60)
+      return reachable
+    })
+  const overHero = (await heroUnderButton()) ? 'dark' : 'light'
+  await expect.poll(surface).toBe(overHero)
+  await page.locator('#about').scrollIntoViewIfNeeded()
+  await expect.poll(surface).toBe('light')
+  await heroUnderButton()
+  await expect.poll(surface, { timeout: 4000 }).toBe(overHero)
+})

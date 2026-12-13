@@ -13,9 +13,10 @@
 
 .floating-socials__link {
   --brand: #25d366;
-  /* Waves are white like the circle (and the switcher's active thumb). */
-  --wave: #fff;
-  --wave-strength: 85%;
+  /* Waves are dark over light sections, white over the dark hero photo
+     (data-surface is kept up to date while scrolling). */
+  --wave: var(--ink);
+  --wave-strength: 16%;
   position: relative;
   display: grid;
   place-items: center;
@@ -74,6 +75,12 @@
   box-shadow: 0 10px 24px rgb(30 24 18 / 0.18);
 }
 
+.floating-socials__link[data-surface='dark'] {
+  --wave: #fff;
+  --wave-strength: 85%;
+}
+
+/* Under the cursor the waves take the brand color, on any background. */
 .floating-socials__link:hover {
   --wave: var(--brand);
   --wave-strength: 40%;
@@ -100,8 +107,8 @@
 }
 
 /* While WhatsApp and Telegram "ring", waves spread out around the circle
-   in time with the shake of the logo: white like the circle by default, in the
-   brand color (the hover fill) while the cursor is on the circle. */
+   in time with the shake of the logo: white over the hero, dark over the
+   other sections, in the brand color while the cursor is on the circle. */
 .floating-socials__link--whatsapp::before,
 .floating-socials__link--telegram::before {
   content: '';

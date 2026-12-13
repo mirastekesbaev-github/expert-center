@@ -1,7 +1,8 @@
-import type { CSSProperties } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import { socials, type SocialName } from '@/shared/config'
 import { useLocale, type Localized } from '@/shared/i18n'
 import { SocialIcon } from '@/shared/ui'
+import { trackSurfaces } from '../model/surface'
 import './floating-socials.css'
 
 const labels: Localized<Record<SocialName, string> & { group: string }> = {
@@ -12,8 +13,16 @@ const labels: Localized<Record<SocialName, string> & { group: string }> = {
 /** WhatsApp, Telegram and Instagram as glass circles floating in the bottom-right corner, top to bottom. */
 export function FloatingSocials() {
   const t = labels[useLocale()]
+  const navRef = useRef<HTMLElement>(null)
+
+  // Waves are light over the dark hero photo and dark over light sections.
+  useEffect(() => {
+    const buttons = [...(navRef.current?.querySelectorAll<HTMLElement>('a') ?? [])]
+    return trackSurfaces(buttons, document.getElementById('top'))
+  }, [])
+
   return (
-    <nav className="floating-socials" aria-label={t.group}>
+    <nav ref={navRef} className="floating-socials" aria-label={t.group}>
       {socials.map(({ name, href }, index) => (
         <a
           key={name}
