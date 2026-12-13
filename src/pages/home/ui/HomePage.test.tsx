@@ -39,15 +39,20 @@ describe('HomePage', () => {
     const first = screen.getByRole('button', { name: faq[0].question })
     const second = screen.getByRole('button', { name: faq[1].question })
     expect(first).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.queryByText(faq[0].answer)).not.toBeVisible()
+    const panel = (index: number) => document.getElementById(screen.getByRole('button', { name: faq[index].question }).getAttribute('aria-controls')!)!
+    expect(panel(0)).toHaveAttribute('aria-hidden', 'true')
+    expect(panel(0)).toHaveAttribute('inert')
 
     await userEvent.click(first)
     expect(first).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByText(faq[0].answer)).toBeVisible()
+    expect(panel(0)).toHaveAttribute('aria-hidden', 'false')
+    expect(panel(0)).not.toHaveAttribute('inert')
+    expect(panel(0)).toHaveTextContent(faq[0].answer)
 
     await userEvent.click(second)
     expect(first).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.getByText(faq[1].answer)).toBeVisible()
+    expect(panel(0)).toHaveAttribute('inert')
+    expect(panel(1)).toHaveAttribute('aria-hidden', 'false')
   })
 
   it('rotates reviews with the arrows', async () => {

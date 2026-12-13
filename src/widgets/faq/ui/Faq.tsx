@@ -34,8 +34,12 @@ export function Faq() {
                     <ChevronDown className="faq__chevron" />
                   </button>
                 </h3>
-                <div id={panelId} role="region" className="faq__answer" hidden={!open}>
-                  <p>{item.answer}</p>
+                {/* Always rendered so it can animate; inert keeps a closed answer
+                    out of the tab order and away from screen readers. */}
+                <div id={panelId} role="region" className="faq__answer" aria-hidden={!open} inert={!open}>
+                  <div className="faq__answer-inner">
+                    <p>{item.answer}</p>
+                  </div>
                 </div>
               </div>
             )

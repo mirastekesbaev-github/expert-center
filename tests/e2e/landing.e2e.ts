@@ -71,12 +71,23 @@ test('request form validates the phone and hands the request to WhatsApp', async
   await expect(form.getByText(/открыли WhatsApp/)).toBeVisible()
 })
 
-test('FAQ answers expand and collapse', async ({ page }) => {
+test('FAQ answers expand and collapse smoothly', async ({ page }) => {
   const question = page.getByRole('button', { name: 'Сколько займёт ремонт?' })
+  const panel = page.locator(`[id="${await question.getAttribute('aria-controls')}"]`)
+  const height = () => panel.evaluate((el) => el.getBoundingClientRect().height)
+  await question.scrollIntoViewIfNeeded()
+  expect(await height()).toBe(0)
+
   await question.click()
+  const midway = await height()
   await expect(page.getByText(/от одного до трёх дней/)).toBeVisible()
+  await expect.poll(height).toBeGreaterThan(40)
+  const opened = await height()
+  expect(midway).toBeLessThan(opened)
+
   await question.click()
   await expect(page.getByText(/от одного до трёх дней/)).toBeHidden()
+  await expect.poll(height).toBe(0)
 })
 
 test('reviews carousel moves forward and back', async ({ page }) => {

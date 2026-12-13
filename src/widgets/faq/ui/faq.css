@@ -35,11 +35,49 @@
 
 .faq__chevron {
   flex: none;
-  transition: transform 0.25s;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .faq__item[data-open='true'] .faq__chevron {
   transform: rotate(180deg);
+}
+
+/* Height animates through grid rows 0fr → 1fr, so it follows the real
+   text height. Visibility switches off only after the collapse ends. */
+.faq__answer {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.45s;
+}
+
+.faq__item[data-open='true'] .faq__answer {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s;
+}
+
+.faq__answer-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.faq__answer-inner p {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity 0.25s ease,
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faq__item[data-open='true'] .faq__answer-inner p {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.08s;
 }
 
 .faq__answer p {
