@@ -233,7 +233,10 @@ jobs:
 
           # Log in once with the server's replies in the log (lftp prints the
           # password as XXXX), so a refused login or a blocked connection says why.
-          ftp "debug 3; cls -1a" || { echo "FTP login to $FTPS_HOST as $FTPS_USER failed: see the replies above"; exit 1; }
+          echo "Checking the FTP login (server replies below):"
+          curl -v --ssl-reqd --max-time 40 --user "$FTPS_USER:$LFTP_PASSWORD" --list-only "ftp://$FTPS_HOST/" 2>&1 \
+            | grep -E '^(\* |< )' | grep -v -i 'pass' || true
+          ftp "cls -1a" || { echo "FTP login to $FTPS_HOST failed: see the replies above"; exit 1; }
 
           listing=$(ftp "cd '$REMOTE_DIR'; cls -1a")
           printf 'Remote folder %s:\n%s\n' "$REMOTE_DIR" "$listing"
