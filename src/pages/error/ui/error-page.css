@@ -238,3 +238,51 @@
     display: none;
   }
 }
+
+/* «Скоро открытие»: a glass pill with a pulsing amber dot, in place of the code. */
+.error-page__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 9px 18px 9px 14px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  background: rgb(255 255 255 / 0.1);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.error-page__badge-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 0 0 rgb(247 165 72 / 0.6);
+  animation: error-page-dot 1.8s ease-out infinite;
+}
+
+@keyframes error-page-dot {
+  70% {
+    box-shadow: 0 0 0 9px rgb(247 165 72 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(247 165 72 / 0);
+  }
+}
+
+.error-page--soon .error-page__title {
+  margin-top: 26px;
+  font-size: clamp(38px, 7vw, 72px);
+  font-weight: 700;
+  line-height: 1.02;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .error-page__badge-dot {
+    animation: none;
+  }
+}

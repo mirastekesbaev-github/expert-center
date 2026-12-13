@@ -64,6 +64,7 @@ jobs:
           test -s dist/kz/index.html
           test -s dist/404.html
           test -s dist/500.html
+          test -s dist/soon.html
           test -s dist/.htaccess
           test -s dist/robots.txt
           test -z "$(find dist -type l -print -quit)"
@@ -178,6 +179,17 @@ jobs:
           STAGE_LOGIN: ${{ secrets.STAGE_LOGIN }}
           STAGE_PASSWORD: ${{ secrets.STAGE_PASSWORD }}
         run: node scripts/stage-gate.ts dist
+      # Until the launch the live domain shows «Сайт в разработке» on / and /kz/
+      # (stage keeps the real landing and has the placeholder at /soon.html).
+      # To open the site: Settings → Environments → production → variable
+      # SITE_LAUNCHED = true, then push to master or re-run the deploy.
+      - name: Show «the site is being built» on production
+        if: github.ref == 'refs/heads/master' && vars.SITE_LAUNCHED != 'true'
+        run: |
+          cp dist/soon.html dist/index.html
+          sed -e 's/<html lang="ru">/<html lang="kk">/' -e 's/Сайт в разработке/Сайт әзірленуде/' dist/soon.html > dist/kz/index.html
+          grep -q 'data-code="soon"' dist/index.html
+          grep -q 'lang="kk"' dist/kz/index.html
       - name: Make sure production has no login
         if: github.ref == 'refs/heads/master'
         run: |
@@ -257,11 +269,15 @@ jobs:
         if: github.ref == 'refs/heads/master'
         env:
           SITE_URL: https://expert-center.kz
+          # Before the launch / is the placeholder, after it the landing.
+          LAUNCHED: ${{ vars.SITE_LAUNCHED == 'true' }}
         run: |
           code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL/login.php")
           [ "$code" != 200 ] || { echo "Production must not have the stage login"; exit 1; }
           for attempt in 1 2 3 4 5; do
-            if curl -fsS --max-time 20 "$SITE_URL/" | grep -q 'lang="ru"' && curl -fsS --max-time 20 "$SITE_URL/kz/" | grep -q 'lang="kk"'; then
+            page=$(curl -fsS --max-time 20 "$SITE_URL/" || true)
+            soon=false; printf '%s' "$page" | grep -q 'data-code="soon"' && soon=true
+            if printf '%s' "$page" | grep -q 'lang="ru"' && curl -fsS --max-time 20 "$SITE_URL/kz/" | grep -q 'lang="kk"' && [ "$soon" != "$LAUNCHED" ]; then
               echo "Site is up: $SITE_URL"; exit 0
             fi
             sleep 10

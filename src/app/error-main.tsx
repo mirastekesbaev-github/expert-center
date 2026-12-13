@@ -5,10 +5,12 @@ import { ErrorPage, type ErrorCode } from '@/pages/error'
 import { LocaleInPlaceProvider, localeFromPath } from '@/shared/i18n'
 import './styles/global.css'
 
-// Apache serves 404.html and 500.html at the address that failed, so the
-// language comes from that address (/kz/… → Kazakh).
+// Apache serves 404.html and 500.html at the address that failed, and before
+// the launch soon.html stands in for / and /kz/: the language comes from that
+// address (/kz/… → Kazakh).
 const root = document.getElementById('root')!
-const code = Number(root.dataset.code) as ErrorCode
+const raw = root.dataset.code
+const code = (raw === 'soon' ? raw : Number(raw)) as ErrorCode
 
 createRoot(root).render(
   <StrictMode>

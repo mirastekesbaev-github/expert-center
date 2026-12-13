@@ -414,7 +414,21 @@ for (const [code, title] of [[404, 'Страница не найдена'], [500
   })
 }
 
-for (const code of [404, 500]) {
+test('the «soon» page says the site is being built, in both languages', async ({ page }) => {
+  const response = await page.goto('/soon.html')
+  expect(response?.ok()).toBe(true)
+  await expect(page.locator('.error-page__badge')).toHaveText('Скоро открытие')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Сайт в разработке')
+  await expect(page).toHaveTitle('Expert Center — Сайт в разработке')
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
+  await expect(page.getByRole('link', { name: /Позвонить/ })).toHaveAttribute('href', /^tel:/)
+  await expect(page.getByRole('link', { name: /WhatsApp/ })).toHaveAttribute('href', /^https:\/\/wa\.me\//)
+  await page.getByRole('link', { name: 'Қазақша' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Сайт әзірленуде')
+  await expect(page).toHaveURL(/\/soon\.html$/)
+})
+
+for (const code of ['404', '500', 'soon']) {
   test(`on the ${code} page the phone circle sits at the left edge of «Позвонить»`, async ({ page }) => {
     await page.goto(`/${code}.html`)
     const button = (await page.locator('.error-page__call').boundingBox())!

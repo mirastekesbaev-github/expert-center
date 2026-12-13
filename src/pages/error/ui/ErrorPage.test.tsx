@@ -1,9 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { LocaleInPlaceProvider, type Locale } from '@/shared/i18n'
 import { describe, expect, it } from 'vitest'
+import type { ErrorCode } from '../model/texts'
 import { ErrorPage } from './ErrorPage'
 
-const renderPage = (code: 404 | 500, locale: Locale) =>
+const renderPage = (code: ErrorCode, locale: Locale) =>
   render(
     <LocaleInPlaceProvider initial={locale}>
       <ErrorPage code={code} />
@@ -34,5 +35,23 @@ describe('ErrorPage', () => {
     expect(document.documentElement.lang).toBe('kk')
     expect(document.title).toBe('404 — Бет табылмады | Expert Center')
     expect(window.location.pathname).toBe('/some/missing/page')
+  })
+})
+
+describe('ErrorPage «soon»', () => {
+  it('says the site is being built and offers a call and WhatsApp', () => {
+    renderPage('soon', 'ru')
+    expect(screen.getByText('Скоро открытие')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Сайт в разработке')
+    expect(screen.getByRole('link', { name: /Позвонить/ })).toHaveAttribute('href', expect.stringMatching(/^tel:/))
+    expect(screen.getByRole('link', { name: /WhatsApp/ })).toHaveAttribute('href', expect.stringMatching(/^https:\/\/wa\.me\//))
+    expect(document.title).toBe('Expert Center — Сайт в разработке')
+  })
+
+  it('switches to Kazakh in place', () => {
+    renderPage('soon', 'ru')
+    fireEvent.click(screen.getByRole('link', { name: 'Қазақша' }))
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Сайт әзірленуде')
+    expect(screen.getByText('Жақында ашылады')).toBeInTheDocument()
   })
 })

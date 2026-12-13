@@ -55,7 +55,7 @@ export default defineConfig(({ mode }) => ({
     target: 'es2022',
     assetsInlineLimit: 2048,
     // Error pages for Apache (ErrorDocument in public/.htaccess).
-    rollupOptions: { input: ['index.html', '404.html', '500.html'] },
+    rollupOptions: { input: ['index.html', '404.html', '500.html', 'soon.html'] },
   },
   test: {
     environment: 'jsdom',
