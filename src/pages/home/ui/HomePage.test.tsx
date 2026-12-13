@@ -32,6 +32,20 @@ describe('HomePage', () => {
     expect(request).toHaveAccessibleName('Записаться на диагностику')
   })
 
+  it('floats WhatsApp, Telegram and Instagram buttons, top to bottom', () => {
+    render(<HomePage />)
+    const links = within(screen.getByRole('navigation', { name: 'Связаться с нами' })).getAllByRole('link')
+    expect(links.map((link) => link.getAttribute('aria-label'))).toEqual([
+      'Написать в WhatsApp',
+      'Написать в Telegram',
+      'Мы в Instagram',
+    ])
+    expect(links[0]).toHaveAttribute('href', expect.stringContaining('wa.me'))
+    expect(links[1]).toHaveAttribute('href', expect.stringContaining('t.me'))
+    expect(links[2]).toHaveAttribute('href', expect.stringContaining('instagram.com'))
+    for (const link of links) expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
   it('shows all services and brands', () => {
     render(<HomePage />)
     for (const service of services) expect(screen.getByRole('heading', { name: service.title.ru })).toBeInTheDocument()

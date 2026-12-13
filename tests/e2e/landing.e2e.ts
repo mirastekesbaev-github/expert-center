@@ -160,3 +160,25 @@ for (const [id, label] of [
     expect(await miss()).toBeLessThanOrEqual(1)
   })
 }
+
+test('social buttons float in the bottom-right corner while scrolling', async ({ page }) => {
+  const group = page.getByRole('navigation', { name: 'Связаться с нами' })
+  const links = group.getByRole('link')
+  await expect(links).toHaveCount(3)
+  const viewport = page.viewportSize()!
+  const check = async () => {
+    const boxes = await Promise.all([0, 1, 2].map(async (i) => (await links.nth(i).boundingBox())!))
+    // stacked top to bottom: WhatsApp, Telegram, Instagram
+    expect(boxes[0].y).toBeLessThan(boxes[1].y)
+    expect(boxes[1].y).toBeLessThan(boxes[2].y)
+    const last = boxes[2]
+    expect(viewport.width - (last.x + last.width)).toBeLessThanOrEqual(45)
+    expect(viewport.height - (last.y + last.height)).toBeLessThanOrEqual(45)
+  }
+  await expect(links.first()).toBeVisible()
+  await page.waitForTimeout(1200)
+  await check()
+  await page.mouse.wheel(0, 3000)
+  await page.waitForTimeout(1200)
+  await check()
+})

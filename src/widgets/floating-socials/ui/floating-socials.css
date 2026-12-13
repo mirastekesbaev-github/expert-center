@@ -1,0 +1,141 @@
+/* Round brand buttons pinned to the bottom-right corner of the screen. */
+.floating-socials {
+  position: fixed;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.floating-socials__link {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  color: #fff;
+  box-shadow:
+    0 10px 24px rgb(0 0 0 / 0.22),
+    inset 0 1px 0 rgb(255 255 255 / 0.3);
+  /* They float in one after another when the page opens. */
+  animation: floating-in 0.6s cubic-bezier(0.34, 1.45, 0.5, 1) calc(0.6s + var(--i) * 0.12s) both;
+  transition:
+    transform 0.25s cubic-bezier(0.34, 1.45, 0.5, 1),
+    box-shadow 0.25s;
+}
+
+.floating-socials__link:hover {
+  transform: translateY(-2px) scale(1.06);
+  box-shadow:
+    0 14px 30px rgb(0 0 0 / 0.28),
+    inset 0 1px 0 rgb(255 255 255 / 0.3);
+}
+
+.floating-socials__link:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 3px;
+}
+
+.floating-socials__link--whatsapp {
+  background: #25d366;
+}
+
+.floating-socials__link--telegram {
+  background: #229ed9;
+}
+
+.floating-socials__link--instagram {
+  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+}
+
+/* WhatsApp is the main way to reach the center: a soft pulse around it. */
+.floating-socials__link--whatsapp::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #25d366;
+  z-index: -1;
+  animation: floating-pulse 2.6s ease-out 2s infinite;
+}
+
+/* The name slides out to the left on hover. */
+.floating-socials__label {
+  position: absolute;
+  right: calc(100% + 12px);
+  top: 50%;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgb(23 24 24 / 0.88);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(8px, -50%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition:
+    opacity 0.2s,
+    transform 0.25s;
+}
+
+.floating-socials__link:hover .floating-socials__label,
+.floating-socials__link:focus-visible .floating-socials__label {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+@keyframes floating-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.6);
+  }
+}
+
+@keyframes floating-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  70%,
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  .floating-socials {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    gap: 10px;
+  }
+
+  .floating-socials__link {
+    width: 50px;
+    height: 50px;
+  }
+
+  /* No hover on touch screens. */
+  .floating-socials__label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-socials__link,
+  .floating-socials__link--whatsapp::before {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .floating-socials__link {
+    border: 2px solid ButtonText;
+  }
+}

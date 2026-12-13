@@ -7,6 +7,7 @@ import { About } from '@/widgets/about'
 import { Advantages } from '@/widgets/advantages'
 import { Contacts } from '@/widgets/contacts'
 import { Faq } from '@/widgets/faq'
+import { FloatingSocials } from '@/widgets/floating-socials'
 import { Footer } from '@/widgets/footer'
 import { Header } from '@/widgets/header'
 import { Hero } from '@/widgets/hero'
@@ -37,6 +38,7 @@ export function HomePage() {
         <Contacts />
       </main>
       <Footer onPick={pickService} />
+      <FloatingSocials />
     </>
   )
 }
