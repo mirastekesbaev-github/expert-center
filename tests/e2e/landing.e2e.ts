@@ -197,7 +197,9 @@ for (const [id, label] of [
     await menu.getByRole('link', { name: label, exact: true }).click()
     const miss = () =>
       page.locator(`#${id}`).evaluate((el) => {
-        const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--anchor-gap'))
+        const root = getComputedStyle(document.documentElement)
+        // plus the room under the sticky header, where there is one
+        const gap = parseFloat(root.getPropertyValue('--anchor-gap')) + (parseFloat(root.getPropertyValue('--header-space')) || 0)
         const contentTop = el.getBoundingClientRect().top + parseFloat(getComputedStyle(el).paddingTop)
         return Math.round(Math.abs(contentTop - gap))
       })
@@ -262,4 +264,28 @@ test('in the "about" section the text comes before the picture when stacked', as
     const stacked = Math.abs(textBox!.x - pictureBox!.x) < 40
     if (stacked) expect(textBox!.y).toBeLessThan(pictureBox!.y)
   }
+})
+
+test('the header sticks as glass on every screen', async ({ page }, testInfo) => {
+  const header = page.locator('.header')
+  const compact = testInfo.project.name !== 'desktop'
+  await expect(header).toHaveAttribute('data-scrolled', 'false')
+  await page.evaluate(() => window.scrollTo(0, 300))
+  await expect(header).toHaveAttribute('data-scrolled', 'true')
+  await expect(header).toHaveAttribute('data-surface', 'dark')
+  await page.locator('#about').scrollIntoViewIfNeeded()
+  await expect(header).toHaveAttribute('data-surface', 'light')
+  const box = await header.boundingBox()
+  expect(box!.y).toBeGreaterThanOrEqual(0)
+  expect(box!.y).toBeLessThanOrEqual(16)
+  await expect(header).toHaveCSS('backdrop-filter', /blur/)
+  // the content under it stays clear: menu links land below the header
+  if (compact) await page.getByRole('button', { name: 'Открыть меню' }).click()
+  await page
+    .getByRole('navigation', { name: compact ? 'Мобильное меню' : 'Основное меню' })
+    .getByRole('link', { name: 'Процесс', exact: true })
+    .click()
+  await expect
+    .poll(() => page.locator('#process h2').evaluate((el) => el.getBoundingClientRect().top))
+    .toBeGreaterThan(box!.y + box!.height)
 })

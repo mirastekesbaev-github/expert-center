@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LanguageSwitcher } from '@/features/switch-language'
 import { contacts, navigation } from '@/shared/config'
 import { useLocale } from '@/shared/i18n'
@@ -15,6 +15,36 @@ export function Header() {
   const locale = useLocale()
   const t = texts[locale]
   const [open, setOpen] = useState(false)
+  const headerRef = useRef<HTMLElement>(null)
+
+  // Where the menu is a burger, the header sticks to the top as a glass
+  // panel: it appears once the page is scrolled, dark over the hero photo
+  // and light over the sections below. Set as attributes on scroll, so
+  // React does not re-render.
+  useEffect(() => {
+    const header = headerRef.current
+    const hero = document.getElementById('top')
+    if (!header) return
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const box = header.getBoundingClientRect()
+      header.dataset.scrolled = String(window.scrollY > 4)
+      const heroBottom = hero?.getBoundingClientRect().bottom ?? 0
+      header.dataset.surface = heroBottom > box.top + box.height / 2 ? 'dark' : 'light'
+    }
+    const schedule = () => {
+      frame ||= requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+    }
+  }, [])
 
   useEffect(() => {
     if (!open) return
@@ -28,7 +58,7 @@ export function Header() {
   }, [open])
 
   return (
-    <header className="header">
+    <header ref={headerRef} className="header">
       <a className="header__logo" href="#top">
         {contacts.brand}
       </a>

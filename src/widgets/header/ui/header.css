@@ -1,14 +1,65 @@
+/* A sticky "liquid glass" panel on every screen. At the very top of the
+   page it is invisible (the header looks as in the design); once the page
+   scrolls the glass fades in: dark over the hero photo, milky over the
+   light sections (data-scrolled / data-surface, set in Header.tsx).
+   On wide screens the logo lines up with the page's content. */
 .header {
-  position: absolute;
-  inset: 0 0 auto;
+  position: fixed;
+  top: 16px;
+  left: 0;
+  right: 0;
   z-index: 10;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 26px var(--pad);
-  max-width: calc(1288px + 2 * var(--pad));
+  width: calc(min(1288px, 100% - 2 * var(--pad)) + 56px);
   margin-inline: auto;
+  padding: 10px 10px 10px 28px;
+  border-radius: 32px;
+  border: 1px solid transparent;
+  transition:
+    background-color 0.4s ease,
+    border-color 0.4s ease,
+    box-shadow 0.4s ease,
+    color 0.4s ease,
+    backdrop-filter 0.4s ease;
+}
+
+/* Over the hero photo: a dark, strongly blurred glass with a light rim. */
+.header[data-scrolled='true'] {
+  background-color: rgb(28 24 22 / 0.32);
+  border-color: rgb(255 255 255 / 0.16);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -1px 0 rgb(255 255 255 / 0.05),
+    0 10px 30px rgb(0 0 0 / 0.22);
+  backdrop-filter: blur(20px) saturate(170%);
+}
+
+/* Over the light sections: a milky glass with dark text. */
+.header[data-scrolled='true'][data-surface='light'] {
+  color: var(--ink);
+  background-color: rgb(255 255 255 / 0.62);
+  border-color: rgb(255 255 255 / 0.75);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 10px 30px rgb(37 35 34 / 0.1);
+}
+
+.header[data-surface='light'][data-scrolled='true'] .header__burger {
+  color: var(--ink);
+}
+
+.header[data-surface='light'][data-scrolled='true'] .header__burger,
+.header[data-surface='light'][data-scrolled='true'] .lang-switch {
+  background: rgb(37 35 34 / 0.05);
+  border-color: rgb(37 35 34 / 0.08);
+  box-shadow: inset 0 1px 2px rgb(37 35 34 / 0.06);
+}
+
+.header[data-surface='light'][data-scrolled='true'] .lang-switch__option:not([aria-current='true']) {
+  color: rgb(37 35 34 / 0.6);
 }
 
 .header__logo {
@@ -49,13 +100,24 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: rgb(255 255 255 / 0.12);
+  /* Same glass as the language switcher next to it. */
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.05));
+  border: 1px solid rgb(255 255 255 / 0.2);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 8px 24px rgb(0 0 0 / 0.18);
+  backdrop-filter: blur(14px) saturate(140%);
   color: #fff;
+  transition:
+    background 0.4s ease,
+    border-color 0.4s ease,
+    box-shadow 0.4s ease,
+    color 0.4s ease;
 }
 
 .mobile-menu {
   position: fixed;
-  inset: 94px 16px auto;
+  inset: 92px 12px auto;
   padding: 12px;
   border-radius: 20px;
   background: #fff;
@@ -90,11 +152,23 @@
   .header__burger {
     display: grid;
   }
+
+  .header {
+    inset: 10px 12px auto;
+    width: auto;
+    margin-inline: 0;
+    padding-left: 22px;
+  }
+
+  .mobile-menu {
+    inset: 86px 12px auto;
+  }
 }
 
 @media (max-width: 700px) {
   .header {
-    padding-block: 18px;
+    inset: 8px 10px auto;
+    padding: 8px 8px 8px 18px;
   }
 
   .header__logo {
@@ -102,6 +176,6 @@
   }
 
   .mobile-menu {
-    inset: 80px 12px auto;
+    inset: 78px 10px auto;
   }
 }

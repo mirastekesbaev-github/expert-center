@@ -33,7 +33,9 @@ function onAnchorClick(event: MouseEvent) {
  * top padding) starts --anchor-gap below the top of the screen.
  */
 export function anchorOffset(element: HTMLElement): number {
-  const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--anchor-gap')) || 0
+  const root = getComputedStyle(document.documentElement)
+  // Below the sticky header, where there is one.
+  const gap = (parseFloat(root.getPropertyValue('--anchor-gap')) || 0) + (parseFloat(root.getPropertyValue('--header-space')) || 0)
   const padding = parseFloat(getComputedStyle(element).paddingTop) || 0
   return padding - gap
 }

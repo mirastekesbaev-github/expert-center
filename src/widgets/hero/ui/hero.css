@@ -9,6 +9,13 @@
   isolation: isolate;
 }
 
+/* The sticky header lives inside the hero: lift the hero's layer so the
+   header stays above the sections below it while the page scrolls
+   (the floating social buttons, z-index 30, stay on top). */
+.hero {
+  z-index: 20;
+}
+
 .hero__photo {
   position: absolute;
   inset: 0;

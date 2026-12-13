@@ -2,6 +2,8 @@
   /* Gap between the top of the screen and a section's content after a menu
      jump. «О центре» uses it as its top padding, so it lands on its edge. */
   --anchor-gap: 52px;
+  /* Room under the sticky header (16px + 66px tall), less the usual gap. */
+  --header-space: 54px;
 
   --ink: #252322;
   --body: #625b54;
@@ -213,7 +215,6 @@ button {
     inset 0 1px 0 rgb(255 255 255 / 0.2),
     0 8px 24px rgb(0 0 0 / 0.18);
   backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
   transition:
     background-color 0.25s,
     border-color 0.25s,
@@ -286,6 +287,8 @@ button {
 
 @media (max-width: 1100px) {
   :root {
+    /* sticky header: 10px + 66px tall */
+    --header-space: 48px;
     --pad: 40px;
     --section: 80px;
     --title: 40px;
@@ -296,6 +299,7 @@ button {
 @media (max-width: 700px) {
   :root {
     --anchor-gap: 40px;
+    --header-space: 54px;
     --pad: 20px;
     --section: 64px;
     --title: 32px;
