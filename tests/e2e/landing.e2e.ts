@@ -393,3 +393,18 @@ test('the "ec" icons are linked and served', async ({ page, request }) => {
     expect((await response.body()).length).toBeGreaterThan(100)
   }
 })
+
+for (const [code, title] of [[404, 'Страница не найдена'], [500, 'Что-то пошло не так']] as const) {
+  test(`the ${code} page is styled and leads home`, async ({ page }) => {
+    const response = await page.goto(`/${code}.html`)
+    expect(response?.ok()).toBe(true)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
+    await expect(page.locator('.error-page__code')).toHaveText(String(code))
+    await expect(page).toHaveTitle(new RegExp(`^${code} — `))
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0)
+    await page.getByRole('link', { name: /На главную/ }).click()
+    await expect(page).toHaveURL(/\/$/)
+    await expect(page.locator('#services')).toBeAttached()
+  })
+}

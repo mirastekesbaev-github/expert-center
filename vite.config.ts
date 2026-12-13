@@ -4,6 +4,9 @@ import react from '@vitejs/plugin-react'
 import { localizeHtml, sitemap } from './src/shared/i18n/html.ts'
 import { localeFromPath } from './src/shared/i18n/locales.ts'
 
+// The landing page; the error pages carry their own noindex and language.
+const isLanding = (path: string) => path.endsWith('/index.html')
+
 const origins = { production: 'https://expert-center.kz', stage: 'https://stage.expert-center.kz' }
 
 // Two language versions from one page: / (Russian) and /kz/ (Kazakh), each
@@ -14,7 +17,9 @@ function languageVersions(mode: string): Plugin {
     name: 'expert-center-language-versions',
     enforce: 'post',
     // Dev server: /kz/ falls back to index.html, served here in Kazakh.
-    transformIndexHtml: (html, ctx) => localizeHtml(html, localeFromPath(ctx.originalUrl ?? ctx.path), origin),
+    // Only the landing page: the error pages (404.html, 500.html) are not indexed.
+    transformIndexHtml: (html, ctx) =>
+      isLanding(ctx.path) ? localizeHtml(html, localeFromPath(ctx.originalUrl ?? ctx.path), origin) : html,
     // Build: the Kazakh page is a copy of the built index.html.
     generateBundle(_, bundle) {
       const index = bundle['index.html']
@@ -30,8 +35,8 @@ function robots(mode: string): Plugin {
   const isStage = mode === 'stage'
   return {
     name: 'expert-center-robots',
-    transformIndexHtml: () =>
-      isStage ? [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex, nofollow' }, injectTo: 'head' }] : [],
+    transformIndexHtml: (_, ctx) =>
+      isStage && isLanding(ctx.path) ? [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex, nofollow' }, injectTo: 'head' }] : [],
     generateBundle() {
       if (!isStage) this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap(origins.production) })
       this.emitFile({
@@ -46,7 +51,12 @@ function robots(mode: string): Plugin {
 export default defineConfig(({ mode }) => ({
   plugins: [react(), robots(mode), languageVersions(mode)],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  build: { target: 'es2022', assetsInlineLimit: 2048 },
+  build: {
+    target: 'es2022',
+    assetsInlineLimit: 2048,
+    // Error pages for Apache (ErrorDocument in public/.htaccess).
+    rollupOptions: { input: ['index.html', '404.html', '500.html'] },
+  },
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
