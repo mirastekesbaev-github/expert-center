@@ -210,16 +210,17 @@ for (const [id, label] of [
   })
 }
 
-test('social buttons float in the bottom-right corner while scrolling', async ({ page }) => {
+test('social buttons float in the bottom-right corner while scrolling', async ({ page, isMobile }) => {
   const group = page.getByRole('navigation', { name: 'Связаться с нами' })
   const links = group.getByRole('link')
-  await expect(links).toHaveCount(3)
+  // on phones a call button sits on top of them
+  await expect(links).toHaveCount(isMobile ? 4 : 3)
+  await expect(links.first()).toHaveAccessibleName(isMobile ? 'Позвонить' : 'Написать в WhatsApp')
   const viewport = page.viewportSize()!
   const check = async () => {
-    const boxes = await Promise.all([0, 1, 2].map(async (i) => (await links.nth(i).boundingBox())!))
-    // stacked top to bottom: WhatsApp, Telegram, Instagram
-    expect(boxes[0].y).toBeLessThan(boxes[1].y)
-    expect(boxes[1].y).toBeLessThan(boxes[2].y)
+    const boxes = await Promise.all([...Array(isMobile ? 4 : 3).keys()].map(async (i) => (await links.nth(i).boundingBox())!))
+    // stacked top to bottom: (call,) WhatsApp, Telegram, Instagram
+    for (let i = 1; i < boxes.length; i++) expect(boxes[i - 1].y).toBeLessThan(boxes[i].y)
     // the group sits in the corner (plus the scrollbar on desktop)
     const capsule = (await group.boundingBox())!
     expect(viewport.width - (capsule.x + capsule.width)).toBeLessThanOrEqual(45)
@@ -242,7 +243,7 @@ test('social buttons know whether they float over the hero or a light section', 
     page.evaluate(() => {
       window.scrollTo(0, 0)
       const hero = document.getElementById('top')!.getBoundingClientRect()
-      const button = document.querySelector('.floating-socials__link')!.getBoundingClientRect()
+      const button = document.querySelector('.floating-socials__link--whatsapp')!.getBoundingClientRect()
       const reachable = hero.bottom > button.top + button.height / 2
       if (reachable) window.scrollBy(0, hero.bottom - (button.top + button.height / 2) - 60)
       return reachable
@@ -319,4 +320,21 @@ test('the mobile menu opens and closes with an animation', async ({ page }, test
   // and its links are out of reach for the keyboard and screen readers
   expect(await menu.evaluate((el) => (el as HTMLElement).inert)).toBe(true)
   await expect(nav).toHaveCount(0)
+})
+
+test('on phones the call button moves from the hero to the floating buttons', async ({ page, isMobile }) => {
+  const hero = page.locator('.hero__actions')
+  const cta = hero.getByRole('link', { name: 'Записаться на диагностику' })
+  const floatingCall = page.getByRole('navigation', { name: 'Связаться с нами' }).getByRole('link', { name: 'Позвонить' })
+  if (!isMobile) {
+    await expect(hero.getByRole('link', { name: 'Позвонить' })).toBeVisible()
+    await expect(floatingCall).toBeHidden()
+    return
+  }
+  await expect(hero.getByRole('link', { name: 'Позвонить' })).toBeHidden()
+  await expect(floatingCall).toHaveAttribute('href', /^tel:/)
+  // the booking button stands alone in the middle
+  const box = (await cta.boundingBox())!
+  const width = page.viewportSize()!.width
+  expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThanOrEqual(2)
 })

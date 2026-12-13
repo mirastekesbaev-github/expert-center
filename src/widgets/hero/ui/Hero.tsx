@@ -39,7 +39,7 @@ export function Hero({ header }: { header: ReactNode }) {
         </h1>
         <p className="hero__lead" data-reveal {...revealDelay(3, 120)}>{hero.lead}</p>
         <div className="hero__actions" data-reveal {...revealDelay(4, 120)}>
-          {/* On phones only the icon is shown; the name stays for screen readers. */}
+          {/* On phones this button moves to the floating ones (FloatingSocials). */}
           <a className="button button--glass hero__call" href={phoneUrl} aria-label={hero.call}>
             <span className="hero__call-icon" aria-hidden>
               <Phone size={18} />

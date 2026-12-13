@@ -85,6 +85,17 @@
   --brand: #229ed9;
 }
 
+/* The call button exists only on phones, where it replaces the hero's
+   «Позвонить» (hidden there in hero.css). It fills with the site's amber. */
+.floating-socials__link--phone {
+  --brand: var(--amber);
+  display: none;
+}
+
+.floating-socials__link--phone:hover {
+  color: var(--ink);
+}
+
 .floating-socials__link--instagram {
   --brand: #d6249f;
 }
@@ -135,6 +146,7 @@
    white circle and fades, like the one around the phone in «Позвонить»:
    white over the hero, dark over the other sections, in the brand color
    while the cursor is on the button. It starts with each shake. */
+.floating-socials__link--phone .floating-socials__icon::before,
 .floating-socials__link--whatsapp .floating-socials__icon::before,
 .floating-socials__link--telegram .floating-socials__icon::before {
   content: '';
@@ -179,6 +191,7 @@
 
 /* WhatsApp and Telegram "ring" like the hero's phone: a short shake, then
    a pause, both at the same time, also while hovered. */
+.floating-socials__link--phone svg,
 .floating-socials__link--whatsapp svg,
 .floating-socials__link--telegram svg {
   animation: floating-ring 3.2s ease-in-out 2.4s infinite;
@@ -243,6 +256,15 @@
   .floating-socials__link--telegram svg {
     width: 26px;
     height: 26px;
+  }
+
+  .floating-socials__link--phone {
+    display: grid;
+  }
+
+  .floating-socials__link--phone svg {
+    width: 22px;
+    height: 22px;
   }
 
   /* No hover on touch screens. */

@@ -32,9 +32,11 @@ describe('HomePage', () => {
     expect(request).toHaveAccessibleName('Записаться на диагностику')
   })
 
-  it('floats WhatsApp, Telegram and Instagram buttons, top to bottom', () => {
+  it('floats call (phones only), WhatsApp, Telegram and Instagram buttons, top to bottom', () => {
     render(<HomePage />)
-    const links = within(screen.getByRole('navigation', { name: 'Связаться с нами' })).getAllByRole('link')
+    const [call, ...links] = within(screen.getByRole('navigation', { name: 'Связаться с нами' })).getAllByRole('link')
+    expect(call).toHaveAccessibleName('Позвонить')
+    expect(call).toHaveAttribute('href', expect.stringMatching(/^tel:/))
     expect(links.map((link) => link.getAttribute('aria-label'))).toEqual([
       'Написать в WhatsApp',
       'Написать в Telegram',
@@ -141,7 +143,9 @@ describe('HomePage language versions', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Тұрмыстық техниканыжөндеу')
     expect(screen.getByRole('navigation', { name: 'Негізгі мәзір' })).toHaveTextContent('Қызметтер')
     expect(screen.getByRole('button', { name: 'Толығырақ: Шаңсорғыштар' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Қоңырау шалу' })).toHaveAttribute('href', expect.stringMatching(/^tel:/))
+    for (const call of screen.getAllByRole('link', { name: 'Қоңырау шалу' })) {
+      expect(call).toHaveAttribute('href', expect.stringMatching(/^tel:/))
+    }
 
     await userEvent.click(screen.getByRole('link', { name: 'Русский' }))
     expect(window.location.pathname).toBe('/')

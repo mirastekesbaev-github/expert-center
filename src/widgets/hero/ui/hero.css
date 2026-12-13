@@ -267,12 +267,9 @@
     padding-inline: 24px;
   }
 
+  /* On phones the call button moves to the floating buttons (above
+     WhatsApp), and the booking button stands alone in the middle. */
   .hero__call {
-    width: 54px;
-    padding: 0;
-  }
-
-  .hero__call-label {
     display: none;
   }
 
