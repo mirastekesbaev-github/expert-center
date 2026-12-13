@@ -48,11 +48,28 @@ describe('HomePage', () => {
     for (const link of links) expect(link).toHaveAttribute('rel', 'noopener noreferrer')
   })
 
-  it('has no 2GIS link in the footer', () => {
+  it('keeps only the copyright line in the footer', () => {
     const { container } = render(<HomePage />)
     const footer = container.querySelector('footer')!
-    expect(within(footer).queryByText('2ГИС')).not.toBeInTheDocument()
-    expect(footer.querySelector('a[href*="2gis"]')).toBeNull()
+    expect(footer.textContent).toBe(`© ${new Date().getFullYear()} Expert Center. Все права защищены.`)
+    expect(within(footer).queryAllByRole('link')).toHaveLength(0)
+    expect(within(footer).queryAllByRole('button')).toHaveLength(0)
+  })
+
+  it('closes the mobile menu on a click outside it, not inside', async () => {
+    render(<HomePage />)
+    const burger = screen.getByRole('button', { name: 'Открыть меню' })
+    await userEvent.click(burger)
+    const menu = screen.getByRole('navigation', { name: 'Мобильное меню' })
+    await userEvent.pointer({ keys: '[MouseLeft]', target: menu })
+    expect(burger).toHaveAttribute('aria-expanded', 'true')
+    await userEvent.click(screen.getByRole('heading', { level: 1 }))
+    expect(burger).toHaveAttribute('aria-expanded', 'false')
+    // the burger itself still toggles
+    await userEvent.click(burger)
+    expect(burger).toHaveAttribute('aria-expanded', 'true')
+    await userEvent.click(burger)
+    expect(burger).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('shows all services and brands', () => {

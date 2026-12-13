@@ -341,3 +341,17 @@ test('on phones the call button moves from the hero to the floating buttons', as
   const width = page.viewportSize()!.width
   expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThanOrEqual(2)
 })
+
+test('a tap outside the mobile menu closes it', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === 'desktop', 'no burger on wide screens')
+  await page.locator('.header__burger').click()
+  const nav = page.getByRole('navigation', { name: 'Мобильное меню' })
+  await expect(nav).toBeVisible()
+  // inside the menu: stays open
+  await page.locator('#mobile-menu').click({ position: { x: 8, y: 8 } })
+  await expect(nav).toBeVisible()
+  // below the menu, on the page: closes
+  const viewport = page.viewportSize()!
+  await page.mouse.click(40, viewport.height - 40)
+  await expect(page.locator('#mobile-menu')).toBeHidden()
+})

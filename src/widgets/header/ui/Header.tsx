@@ -26,6 +26,8 @@ export function Header() {
   const t = texts[locale]
   const [open, setOpen] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const burgerRef = useRef<HTMLButtonElement>(null)
 
   // Where the menu is a burger, the header sticks to the top as a glass
   // panel: it appears once the page is scrolled, dark over the hero photo
@@ -59,10 +61,18 @@ export function Header() {
   useEffect(() => {
     if (!open) return
     const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false)
+    // A tap anywhere outside the menu closes it (the burger toggles it itself).
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node
+      if (menuRef.current?.contains(target) || burgerRef.current?.contains(target)) return
+      setOpen(false)
+    }
     document.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onPointerDown)
     lockScroll(true)
     return () => {
       document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onPointerDown)
       lockScroll(false)
     }
   }, [open])
@@ -91,6 +101,7 @@ export function Header() {
         <LanguageSwitcher />
         <button
           type="button"
+          ref={burgerRef}
           className="header__burger"
           aria-label={open ? t.close : t.open}
           aria-expanded={open}
@@ -103,7 +114,7 @@ export function Header() {
 
       {/* Always rendered, so it can animate out; hidden with visibility (CSS)
           when closed, which also takes it out of the tab order. */}
-      <div id="mobile-menu" className="mobile-menu" data-open={open} inert={!open}>
+      <div ref={menuRef} id="mobile-menu" className="mobile-menu" data-open={open} inert={!open}>
         <nav aria-label={t.mobile}>
           {navigation.map((item, index) => (
             <a
