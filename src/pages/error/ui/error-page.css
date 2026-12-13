@@ -105,9 +105,11 @@
 
 /* «Позвонить» like in the hero: the phone in a white circle that rings,
    with a ring pulsing outwards. */
-.error-page__call {
+/* Same weight as .error-page__actions .button, so this padding wins: the
+   circle sits close to the left edge, as in the hero. */
+.error-page__actions .error-page__call {
   gap: 10px;
-  padding-inline: 10px 26px;
+  padding-inline: 9px 26px;
 }
 
 .error-page__call-icon {
