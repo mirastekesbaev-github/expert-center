@@ -3,7 +3,7 @@ import type { Localized } from '@/shared/i18n'
 // Site-wide settings: the menu and the center's contacts.
 //
 // TODO before launch: replace the placeholders from the design —
-// the WhatsApp number, Telegram and Instagram accounts, the address and
+// the phone and WhatsApp numbers, Telegram and Instagram accounts, the address and
 // the 2GIS card of the center.
 
 export const navigation: readonly { id: 'services' | 'brands' | 'about' | 'process' | 'contacts'; label: Localized }[] = [
@@ -24,11 +24,15 @@ export const contacts = {
   } satisfies Localized,
   hoursShort: { ru: 'Ежедневно 9:00–18:00, вс — выходной', kk: 'Күн сайын 9:00–18:00, жс — демалыс' } satisfies Localized,
   address: { ru: 'г. Алматы, ул. Кабанбай батыра, 150', kk: 'Алматы қ., Қабанбай батыр к-сі, 150' } satisfies Localized,
+  /** Number for calls, in the international format. */
+  phone: '+77000000000',
   whatsappPhone: '77000000000',
   telegram: 'https://t.me/expertcenter_kz',
   instagram: 'https://www.instagram.com/expertcenter.kz',
   twoGisUrl: 'https://2gis.kz/almaty/search/Expert%20Center',
 } as const
+
+export const phoneUrl = `tel:${contacts.phone}`
 
 export const whatsappUrl = (text?: string) =>
   `https://wa.me/${contacts.whatsappPhone}${text ? `?text=${encodeURIComponent(text)}` : ''}`

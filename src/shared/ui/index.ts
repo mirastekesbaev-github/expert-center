@@ -7,6 +7,7 @@ export {
   Instagram,
   MapPin,
   Menu,
+  Phone,
   Telegram,
   WhatsApp,
   iconBase,

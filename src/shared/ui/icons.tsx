@@ -99,3 +99,11 @@ export function MapPin({ size = 24, ...props }: IconProps) {
     </svg>
   )
 }
+
+export function Phone({ size = 20, ...props }: IconProps) {
+  return (
+    <svg {...iconBase(size, 24)} {...props}>
+      <path d="M5 4h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 5.1 5.1l1.4-2.3L19 14.5V18a2 2 0 0 1-2 2A14 14 0 0 1 3 6a2 2 0 0 1 2-2Z" />
+    </svg>
+  )
+}

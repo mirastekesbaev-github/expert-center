@@ -23,6 +23,15 @@ describe('HomePage', () => {
     )
   })
 
+  it('offers a call next to the request button in the hero', () => {
+    render(<HomePage />)
+    const hero = document.getElementById('top')!
+    const [call, request] = within(hero).getAllByRole('link').filter((link) => link.closest('.hero__actions'))
+    expect(call).toHaveAccessibleName('Позвонить')
+    expect(call).toHaveAttribute('href', expect.stringMatching(/^tel:\+7\d{10}$/))
+    expect(request).toHaveAccessibleName('Записаться на диагностику')
+  })
+
   it('shows all services and brands', () => {
     render(<HomePage />)
     for (const service of services) expect(screen.getByRole('heading', { name: service.title.ru })).toBeInTheDocument()
@@ -111,6 +120,7 @@ describe('HomePage language versions', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Тұрмыстық техниканыжөндеу')
     expect(screen.getByRole('navigation', { name: 'Негізгі мәзір' })).toHaveTextContent('Қызметтер')
     expect(screen.getByRole('button', { name: 'Толығырақ: Шаңсорғыштар' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Қоңырау шалу' })).toHaveAttribute('href', expect.stringMatching(/^tel:/))
 
     await userEvent.click(screen.getByRole('link', { name: 'Русский' }))
     expect(window.location.pathname).toBe('/')

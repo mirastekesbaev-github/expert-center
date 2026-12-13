@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
+import { phoneUrl } from '@/shared/config'
 import { useLocale } from '@/shared/i18n'
 import { revealDelay } from '@/shared/lib'
-import { ArrowRight } from '@/shared/ui'
+import { ArrowRight, Phone } from '@/shared/ui'
 import './hero.css'
 
 const texts = {
@@ -10,12 +11,14 @@ const texts = {
     title: ['Ремонт бытовой', 'техники'],
     lead: 'Диагностируем поломку, согласуем стоимость и вернём технику в работу.',
     cta: 'Записаться на диагностику',
+    call: 'Позвонить',
   },
   kk: {
     overline: 'Сервис орталығы',
     title: ['Тұрмыстық техниканы', 'жөндеу'],
     lead: 'Ақаулықты анықтаймыз, бағасын келісеміз және техниканы қайта іске қосамыз.',
     cta: 'Диагностикаға жазылу',
+    call: 'Қоңырау шалу',
   },
 }
 
@@ -35,10 +38,17 @@ export function Hero({ header }: { header: ReactNode }) {
           {hero.title[1]}
         </h1>
         <p className="hero__lead" data-reveal {...revealDelay(3, 120)}>{hero.lead}</p>
-        <a className="button button--amber" href="#request" data-reveal {...revealDelay(4, 120)}>
-          {hero.cta}
-          <ArrowRight />
-        </a>
+        <div className="hero__actions" data-reveal {...revealDelay(4, 120)}>
+          {/* On phones only the icon is shown; the name stays for screen readers. */}
+          <a className="button button--glass hero__call" href={phoneUrl} aria-label={hero.call}>
+            <Phone />
+            <span className="hero__call-label">{hero.call}</span>
+          </a>
+          <a className="button button--amber" href="#request">
+            {hero.cta}
+            <ArrowRight />
+          </a>
+        </div>
       </div>
     </section>
   )

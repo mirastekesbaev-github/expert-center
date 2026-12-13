@@ -80,6 +80,12 @@
   letter-spacing: -0.02em;
 }
 
+.hero__actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
 .hero__lead {
   max-width: 510px;
   font-size: 18px;
@@ -103,6 +109,15 @@
 }
 
 @media (max-width: 700px) {
+  .hero__call {
+    width: 52px;
+    padding: 0;
+  }
+
+  .hero__call-label {
+    display: none;
+  }
+
   .hero {
     --hero-fade: 180px;
   }
