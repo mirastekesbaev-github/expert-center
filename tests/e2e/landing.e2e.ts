@@ -1,0 +1,101 @@
+import { expect, test } from '@playwright/test'
+
+test.beforeEach(async ({ page, context }) => {
+  // Tests never leave the site: external pages are answered locally.
+  await context.route(/^https:\/\/(wa\.me|api\.whatsapp\.com|2gis\.kz|t\.me|www\.instagram\.com)\//, (route) =>
+    route.fulfill({ status: 200, contentType: 'text/html', body: '<title>external</title>' }),
+  )
+  await page.goto('/')
+})
+
+test('shows the hero and has no console errors', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
+  await page.reload()
+  await expect(page).toHaveTitle(/Expert Center/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Ремонт бытовой\s*техники/)
+  await expect(page.getByRole('link', { name: 'Записаться на диагностику' })).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await page.waitForLoadState('networkidle')
+  expect(errors).toEqual([])
+})
+
+test('loads every image', async ({ page }) => {
+  // Reviews that do not fit the layout are hidden and never load (lazy images).
+  for (const image of await page.locator('img:visible').all()) {
+    await image.scrollIntoViewIfNeeded()
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)
+  }
+})
+
+test('does not scroll sideways', async ({ page }) => {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  expect(overflow).toBeLessThanOrEqual(0)
+})
+
+test('menu links scroll to their sections', async ({ page, isMobile }, testInfo) => {
+  const compact = isMobile || testInfo.project.name === 'tablet'
+  if (compact) await page.getByRole('button', { name: 'Открыть меню' }).click()
+  const menu = page.getByRole('navigation', { name: compact ? 'Мобильное меню' : 'Основное меню' })
+  await menu.getByRole('link', { name: 'Контакты' }).click()
+  await expect(page.getByRole('heading', { name: 'Как нас найти' })).toBeInViewport()
+  if (compact) await expect(menu).toBeHidden()
+})
+
+test('a service card fills in the request form', async ({ page }) => {
+  await page.getByRole('button', { name: 'Подробнее: Кухонная техника' }).click()
+  const problem = page.getByLabel('Что случилось с техникой?')
+  await expect(problem).toBeInViewport()
+  await expect(problem).toHaveValue('Кухонная техника: ')
+})
+
+test('request form validates the phone and hands the request to WhatsApp', async ({ page }) => {
+  const form = page.getByRole('form', { name: 'Заявка на диагностику' })
+  await form.getByRole('button', { name: 'Отправить заявку' }).click()
+  await expect(form.getByText('Укажите номер телефона')).toBeVisible()
+
+  await form.getByLabel('Имя').fill('Айгерим')
+  await form.getByLabel('Телефон').pressSequentially('7011234567')
+  await expect(form.getByLabel('Телефон')).toHaveValue('+7 (701) 123-45-67')
+  await form.getByLabel('Что случилось с техникой?').fill('Фен не включается')
+
+  const popupPromise = page.waitForEvent('popup')
+  await form.getByRole('button', { name: 'Отправить заявку' }).click()
+  const popup = await popupPromise
+  const url = new URL(popup.url())
+  expect(url.hostname).toBe('wa.me')
+  expect(url.searchParams.get('text')).toContain('Телефон: +77011234567')
+  expect(url.searchParams.get('text')).toContain('Неисправность: Фен не включается')
+  await popup.close()
+  await expect(form.getByText(/открыли WhatsApp/)).toBeVisible()
+})
+
+test('FAQ answers expand and collapse', async ({ page }) => {
+  const question = page.getByRole('button', { name: 'Сколько займёт ремонт?' })
+  await question.click()
+  await expect(page.getByText(/от одного до трёх дней/)).toBeVisible()
+  await question.click()
+  await expect(page.getByText(/от одного до трёх дней/)).toBeHidden()
+})
+
+test('reviews carousel moves forward and back', async ({ page }) => {
+  const first = page.locator('.review[data-position="0"] .review__name')
+  await expect(first).toHaveText('Айгерим К.')
+  await page.getByRole('button', { name: 'Следующий отзыв' }).click()
+  await expect(first).toHaveText('Данияр М.')
+  await page.getByRole('button', { name: 'Предыдущий отзыв' }).click()
+  await expect(first).toHaveText('Айгерим К.')
+})
+
+test('shows as many reviews as the layout fits', async ({ page }, testInfo) => {
+  const expected = { desktop: 3, tablet: 2, mobile: 1 }[testInfo.project.name] ?? 3
+  await page.locator('#reviews').scrollIntoViewIfNeeded()
+  await expect(page.locator('.review:visible')).toHaveCount(expected)
+})
+
+test('2GIS button opens the 2GIS page in a new tab', async ({ page }) => {
+  const link = page.getByRole('link', { name: /Открыть в 2ГИС/ })
+  await expect(link).toHaveAttribute('target', '_blank')
+  await expect(link).toHaveAttribute('href', /^https:\/\/2gis\.kz\//)
+})

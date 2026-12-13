@@ -1,0 +1,50 @@
+# Expert Center
+
+Лендинг сервисного центра expert-center.kz. Свёрстан по макету в Figma (версии 1440, 820 и 390).
+
+Стек: React 19, TypeScript 7, Vite 8. Тесты: Vitest и Testing Library (юнит), Playwright (e2e на десктопе, планшете и телефоне).
+
+## Команды
+
+```bash
+npm install
+npm run dev          # локально, http://localhost:5173
+npm run check        # линтер, типы, юнит-тесты
+npm run build        # продакшен-сборка в dist/
+npm run build:stage  # сборка для stage (robots noindex)
+npm run test:e2e     # e2e по собранному dist/ (сначала npm run build)
+```
+
+Все тексты и ссылки лежат в `src/content.ts`. Перед запуском нужно заменить заглушки:
+номер WhatsApp, ссылки на Telegram и Instagram, адрес, карточку 2ГИС и отзывы.
+
+Заявки с формы уходят POST-запросом на `VITE_REQUEST_ENDPOINT`, если он задан (см. `.env.example`).
+Если он не задан, открывается WhatsApp с готовым текстом заявки.
+
+## Ветки и деплой
+
+| Ветка     | Сайт                    | Окружение GitHub |
+|-----------|-------------------------|------------------|
+| `develop` | stage.expert-center.kz  | `stage`          |
+| `master`  | expert-center.kz        | `production`     |
+
+Workflow `.github/workflows/ci.yml` на каждый push и pull request запускает по порядку линтер, проверку типов, юнит-тесты, сборку и e2e.
+После push в `develop` или `master` готовый `dist/` заливается по FTPS на хостинг Plesk (srv-plesk51.ps.kz), затем workflow проверяет, что сайт открывается.
+
+На этой же подписке Plesk работает сайт dsn-service.kz. Деплой загружает файлы только в папку своего домена. Он не запустится, если папка похожа на корень подписки (в ней лежат `httpdocs` и `logs`) или если её путь содержит `httpdocs` или `dsn-service`. На сервере удаляются только устаревшие файлы внутри `assets/`.
+
+### Настройка GitHub (Settings → Environments)
+
+Переменная репозитория (Settings → Secrets and variables → Actions → Variables):
+
+- `FTPS_HOST` = `srv-plesk51.ps.kz`
+
+Для каждого окружения (`stage` и `production`):
+
+- секреты `FTPS_USER` и `FTPS_PASSWORD`: FTP-аккаунт из Plesk;
+- переменная `FTPS_REMOTE_DIR`: папка сайта, как её видит этот FTP-аккаунт.
+
+Надёжнее всего завести в Plesk отдельный FTP-аккаунт для каждого домена (Сайты и домены → FTP-доступ), с домашней папкой в корне этого сайта.
+Тогда `FTPS_REMOTE_DIR` = `/`. Если используется основной аккаунт подписки, укажите папку домена, например `/expert-center.kz` или `/stage.expert-center.kz`. Точный путь виден в Plesk в настройках хостинга домена, поле «Корневая директория документа».
+
+Для `production` можно включить «Required reviewers», чтобы деплой на боевой сайт ждал подтверждения.
