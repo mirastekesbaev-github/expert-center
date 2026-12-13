@@ -10,7 +10,7 @@ const labels: Localized<Record<SocialName, string> & { group: string }> = {
   kk: { group: 'Бізбен байланысу', WhatsApp: 'WhatsApp-қа жазу', Telegram: 'Telegram-ға жазу', Instagram: 'Біз Instagram-дамыз' },
 }
 
-/** WhatsApp, Telegram and Instagram as glass circles floating in the bottom-right corner, top to bottom. */
+/** WhatsApp, Telegram and Instagram as glass buttons (like «Позвонить») floating in the bottom-right corner, top to bottom. */
 export function FloatingSocials() {
   const t = labels[useLocale()]
   const navRef = useRef<HTMLElement>(null)
@@ -33,7 +33,9 @@ export function FloatingSocials() {
           aria-label={t[name]}
           style={{ '--i': index } as CSSProperties}
         >
-          <SocialIcon name={name} size={28} />
+          <span className="floating-socials__icon">
+            <SocialIcon name={name} size={28} />
+          </span>
           <span className="floating-socials__label" aria-hidden>
             {t[name]}
           </span>
