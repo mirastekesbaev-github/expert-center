@@ -1,0 +1,91 @@
+.reviews {
+  padding-block: 100px 110px;
+}
+
+.reviews__intro {
+  text-align: center;
+}
+
+.reviews__carousel {
+  position: relative;
+  margin-top: 52px;
+}
+
+.reviews__list {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  padding-bottom: 24px;
+}
+
+.review[data-position='3'],
+.review[data-position='4'] {
+  display: none;
+}
+
+.reviews__prev,
+.reviews__next {
+  position: absolute;
+  top: calc(50% - 36px);
+  z-index: 1;
+}
+
+.reviews__prev {
+  left: 48px;
+}
+
+.reviews__next {
+  right: 48px;
+}
+
+@media (max-width: 1100px) {
+  .review[data-position='2'] {
+    display: none;
+  }
+
+  .reviews__prev {
+    left: -20px;
+  }
+
+  .reviews__next {
+    right: -20px;
+  }
+}
+
+@media (max-width: 700px) {
+  .reviews {
+    padding-block: 72px;
+  }
+
+  .reviews__carousel {
+    margin-top: 36px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .reviews__list {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    padding-bottom: 8px;
+  }
+
+  .reviews__prev {
+    grid-row: 2;
+    justify-self: end;
+  }
+
+  .reviews__next {
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .review[data-position='1'] {
+    display: none;
+  }
+
+  .reviews__prev,
+  .reviews__next {
+    position: static;
+  }
+}

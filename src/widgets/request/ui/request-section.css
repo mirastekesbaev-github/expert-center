@@ -1,0 +1,28 @@
+.request {
+  background: var(--sand);
+  padding-block: 84px;
+}
+
+.request__row {
+  display: grid;
+  grid-template-columns: 514fr 686fr;
+  align-items: center;
+  gap: 88px;
+}
+
+.request__intro .lead {
+  max-width: 386px;
+}
+
+@media (max-width: 1100px) {
+  .request__row {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+}
+
+@media (max-width: 700px) {
+  .request {
+    padding-block: 64px;
+  }
+}
