@@ -99,6 +99,26 @@ button {
   outline-offset: 3px;
 }
 
+/* Switching the language cross-fades the old text into the new one. The
+   switcher is left out of the fade so its thumb glides on its own. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.lang-switch {
+  view-transition-name: lang-switch;
+}
+
+::view-transition-old(lang-switch) {
+  display: none;
+}
+
+::view-transition-new(lang-switch) {
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

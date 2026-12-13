@@ -1,24 +1,29 @@
+import type { Localized } from '@/shared/i18n'
+
 // Site-wide settings: the menu and the center's contacts.
 //
 // TODO before launch: replace the placeholders from the design —
 // the WhatsApp number, Telegram and Instagram accounts, the address and
 // the 2GIS card of the center.
 
-export const navigation = [
-  { id: 'services', label: 'Услуги' },
-  { id: 'brands', label: 'Бренды' },
-  { id: 'about', label: 'О центре' },
-  { id: 'process', label: 'Процесс' },
-  { id: 'contacts', label: 'Контакты' },
-] as const
+export const navigation: readonly { id: 'services' | 'brands' | 'about' | 'process' | 'contacts'; label: Localized }[] = [
+  { id: 'services', label: { ru: 'Услуги', kk: 'Қызметтер' } },
+  { id: 'brands', label: { ru: 'Бренды', kk: 'Брендтер' } },
+  { id: 'about', label: { ru: 'О центре', kk: 'Орталық туралы' } },
+  { id: 'process', label: { ru: 'Процесс', kk: 'Процесс' } },
+  { id: 'contacts', label: { ru: 'Контакты', kk: 'Байланыс' } },
+]
 
 export type SectionId = (typeof navigation)[number]['id'] | 'top' | 'faq' | 'request' | 'reviews'
 
 export const contacts = {
   brand: 'Expert Center',
-  hours: 'Принимаем технику ежедневно с 9:00 до 18:00, в воскресенье выходной.',
-  hoursShort: 'Ежедневно 9:00–18:00, вс — выходной',
-  address: 'г. Алматы, ул. Кабанбай батыра, 150',
+  hours: {
+    ru: 'Принимаем технику ежедневно с 9:00 до 18:00, в воскресенье выходной.',
+    kk: 'Техниканы күн сайын 9:00-ден 18:00-ге дейін қабылдаймыз, жексенбі — демалыс күні.',
+  } satisfies Localized,
+  hoursShort: { ru: 'Ежедневно 9:00–18:00, вс — выходной', kk: 'Күн сайын 9:00–18:00, жс — демалыс' } satisfies Localized,
+  address: { ru: 'г. Алматы, ул. Кабанбай батыра, 150', kk: 'Алматы қ., Қабанбай батыр к-сі, 150' } satisfies Localized,
   whatsappPhone: '77000000000',
   telegram: 'https://t.me/expertcenter_kz',
   instagram: 'https://www.instagram.com/expertcenter.kz',

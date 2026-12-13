@@ -27,7 +27,7 @@ describe('RequestForm', () => {
     await userEvent.type(screen.getByLabelText('Что случилось с техникой?'), 'Не заряжается')
     await userEvent.click(screen.getByRole('button', { name: /Отправить заявку/ }))
 
-    expect(send).toHaveBeenCalledWith({ name: 'Данияр', phone: '+7 (701) 123-45-67', problem: 'Не заряжается' })
+    expect(send).toHaveBeenCalledWith({ name: 'Данияр', phone: '+7 (701) 123-45-67', problem: 'Не заряжается' }, { locale: 'ru' })
     expect(await screen.findByText('Заявка отправлена')).toBeInTheDocument()
   })
 

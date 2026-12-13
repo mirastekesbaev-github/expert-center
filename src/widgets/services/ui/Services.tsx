@@ -1,24 +1,31 @@
 import { BrandLogo, brands } from '@/entities/brand'
 import { ServiceCard, services, type Service } from '@/entities/service'
+import { useLocale } from '@/shared/i18n'
 import { revealDelay } from '@/shared/lib'
 import './services.css'
 
 type Props = { onPick: (service: Service) => void }
 
+const texts = {
+  ru: { overline: 'Услуги', title: 'Что мы ремонтируем', brandsOverline: 'Бренды', brandsTitle: 'С какими брендами работаем' },
+  kk: { overline: 'Қызметтер', title: 'Нені жөндейміз', brandsOverline: 'Брендтер', brandsTitle: 'Қандай брендтермен жұмыс істейміз' },
+}
+
 export function Services({ onPick }: Props) {
+  const t = texts[useLocale()]
   return (
     <section className="section section--grey services" id="services">
       <div className="container">
         <p className="overline" data-reveal>
-          Услуги
+          {t.overline}
         </p>
         <h2 className="title" data-reveal>
-          Что мы ремонтируем
+          {t.title}
         </h2>
 
         <ul className="services__grid">
           {services.map((service, index) => (
-            <li key={service.title} data-reveal {...revealDelay(index)}>
+            <li key={service.image} data-reveal {...revealDelay(index)}>
               <ServiceCard service={service} onMore={onPick} />
             </li>
           ))}
@@ -26,10 +33,10 @@ export function Services({ onPick }: Props) {
 
         <div className="brands" id="brands">
           <p className="overline" data-reveal>
-            Бренды
+            {t.brandsOverline}
           </p>
           <h2 className="title" data-reveal>
-            С какими брендами работаем
+            {t.brandsTitle}
           </h2>
           <ul className="brands__list">
             {brands.map((brand, index) => (

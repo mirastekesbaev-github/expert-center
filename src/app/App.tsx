@@ -1,5 +1,10 @@
 import { HomePage } from '@/pages/home'
+import { LocaleProvider } from '@/shared/i18n'
 
 export function App() {
-  return <HomePage />
+  return (
+    <LocaleProvider>
+      <HomePage />
+    </LocaleProvider>
+  )
 }

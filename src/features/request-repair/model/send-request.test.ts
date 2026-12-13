@@ -10,6 +10,12 @@ describe('requestMessage', () => {
     )
     expect(requestMessage({ name: '', phone: request.phone, problem: '  ' })).not.toMatch(/Имя|Неисправность/)
   })
+
+  it('is written in Kazakh on the Kazakh version', () => {
+    expect(requestMessage(request, 'kk')).toBe(
+      'Сәлеметсіз бе! Диагностикаға жазылғым келеді.\nАты: Айгерим\nТелефон: +77011234567\nАқаулық: Фен не включается',
+    )
+  })
 })
 
 describe('sendRequest', () => {
@@ -18,7 +24,7 @@ describe('sendRequest', () => {
     await expect(sendRequest(request, { endpoint: '/api/request', fetchImpl })).resolves.toBe('sent')
     const [url, init] = fetchImpl.mock.calls[0]
     expect(url).toBe('/api/request')
-    expect(JSON.parse(String(init?.body))).toEqual({ ...request, phone: '+77011234567' })
+    expect(JSON.parse(String(init?.body))).toEqual({ ...request, phone: '+77011234567', locale: 'ru' })
   })
 
   it('fails when the endpoint answers with an error', async () => {

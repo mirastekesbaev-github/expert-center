@@ -56,6 +56,7 @@ jobs:
       - name: Check the build
         run: |
           test -s dist/index.html
+          test -s dist/kz/index.html
           test -s dist/.htaccess
           test -s dist/robots.txt
           test -z "$(find dist -type l -print -quit)"
@@ -155,13 +156,15 @@ jobs:
             exit 1
           fi
 
-          # Hashed assets and media first, index.html last: visitors never get
-          # a page that points at files not uploaded yet. Old hashed bundles
+          # Hashed assets and media first, the pages (/ and the Kazakh /kz/)
+          # last: visitors never get a page that points at files not uploaded yet. Old hashed bundles
           # are removed from assets/, nothing else on the server is deleted.
           ftp "
             cd '$REMOTE_DIR'
             mirror --reverse --delete --no-perms --parallel=4 dist/assets assets
             mirror --reverse --no-perms --parallel=4 --exclude-glob index.html dist/ .
+            mkdir -p -f kz
+            put dist/kz/index.html -o kz/index.html
             put dist/index.html -o index.html
           "
 
@@ -170,7 +173,7 @@ jobs:
           SITE_URL: ${{ github.ref == 'refs/heads/master' && 'https://expert-center.kz' || 'https://stage.expert-center.kz' }}
         run: |
           for attempt in 1 2 3 4 5; do
-            if curl -fsS --max-time 20 "$SITE_URL/" | grep -q 'Expert Center'; then
+            if curl -fsS --max-time 20 "$SITE_URL/" | grep -q 'lang="ru"' && curl -fsS --max-time 20 "$SITE_URL/kz/" | grep -q 'lang="kk"'; then
               echo "Site is up: $SITE_URL"; exit 0
             fi
             sleep 10

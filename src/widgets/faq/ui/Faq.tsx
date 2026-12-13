@@ -1,10 +1,18 @@
 import { useId, useState } from 'react'
 import { faq } from '../model/faq'
+import { useLocale } from '@/shared/i18n'
 import { revealDelay } from '@/shared/lib'
 import { ChevronDown } from '@/shared/ui'
 import './faq.css'
 
+const texts = {
+  ru: { overline: 'Вопросы и ответы', title: 'Что важно знать' },
+  kk: { overline: 'Сұрақтар мен жауаптар', title: 'Не білу маңызды' },
+}
+
 export function Faq() {
+  const locale = useLocale()
+  const t = texts[locale]
   const [openIndex, setOpenIndex] = useState<number | null>(null)
   const baseId = useId()
 
@@ -12,17 +20,17 @@ export function Faq() {
     <section className="section faq" id="faq">
       <div className="container faq__inner">
         <p className="overline" data-reveal>
-          Вопросы и ответы
+          {t.overline}
         </p>
         <h2 className="title title--md" data-reveal>
-          Что важно знать
+          {t.title}
         </h2>
         <div className="faq__list">
           {faq.map((item, index) => {
             const open = openIndex === index
             const panelId = `${baseId}-${index}`
             return (
-              <div key={item.question} className="faq__item" data-open={open} data-reveal {...revealDelay(index, 80)}>
+              <div key={index} className="faq__item" data-open={open} data-reveal {...revealDelay(index, 80)}>
                 <h3>
                   <button
                     type="button"
@@ -30,7 +38,7 @@ export function Faq() {
                     aria-controls={panelId}
                     onClick={() => setOpenIndex(open ? null : index)}
                   >
-                    {item.question}
+                    {item.question[locale]}
                     <ChevronDown className="faq__chevron" />
                   </button>
                 </h3>
@@ -38,7 +46,7 @@ export function Faq() {
                     out of the tab order and away from screen readers. */}
                 <div id={panelId} role="region" className="faq__answer" aria-hidden={!open} inert={!open}>
                   <div className="faq__answer-inner">
-                    <p>{item.answer}</p>
+                    <p>{item.answer[locale]}</p>
                   </div>
                 </div>
               </div>

@@ -1,10 +1,19 @@
 import { useEffect, useState } from 'react'
+import { LanguageSwitcher } from '@/features/switch-language'
 import { contacts, navigation } from '@/shared/config'
+import { useLocale } from '@/shared/i18n'
 import { lockScroll, scrollToSection } from '@/shared/lib'
-import { Close, Globe, Menu } from '@/shared/ui'
+import { Close, Menu } from '@/shared/ui'
 import './header.css'
 
+const texts = {
+  ru: { main: 'Основное меню', mobile: 'Мобильное меню', open: 'Открыть меню', close: 'Закрыть меню' },
+  kk: { main: 'Негізгі мәзір', mobile: 'Мобильді мәзір', open: 'Мәзірді ашу', close: 'Мәзірді жабу' },
+}
+
 export function Header() {
+  const locale = useLocale()
+  const t = texts[locale]
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
@@ -24,23 +33,20 @@ export function Header() {
         {contacts.brand}
       </a>
 
-      <nav className="header__nav" aria-label="Основное меню">
+      <nav className="header__nav" aria-label={t.main}>
         {navigation.map((item) => (
           <a key={item.id} href={`#${item.id}`}>
-            {item.label}
+            {item.label[locale]}
           </a>
         ))}
       </nav>
 
       <div className="header__tools">
-        <span className="header__lang" title="Язык сайта">
-          <Globe size={18} />
-          RU
-        </span>
+        <LanguageSwitcher />
         <button
           type="button"
           className="header__burger"
-          aria-label={open ? 'Закрыть меню' : 'Открыть меню'}
+          aria-label={open ? t.close : t.open}
           aria-expanded={open}
           aria-controls="mobile-menu"
           onClick={() => setOpen((value) => !value)}
@@ -50,7 +56,7 @@ export function Header() {
       </div>
 
       <div id="mobile-menu" className="mobile-menu" data-open={open} hidden={!open}>
-        <nav aria-label="Мобильное меню">
+        <nav aria-label={t.mobile}>
           {navigation.map((item) => (
             <a
               key={item.id}
@@ -62,7 +68,7 @@ export function Header() {
                 requestAnimationFrame(() => scrollToSection(item.id))
               }}
             >
-              {item.label}
+              {item.label[locale]}
             </a>
           ))}
         </nav>

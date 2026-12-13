@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import type { Service } from '@/entities/service'
 import type { RequestTopic } from '@/features/request-repair'
+import { useLocale } from '@/shared/i18n'
 import { scrollToSection } from '@/shared/lib'
 import { About } from '@/widgets/about'
 import { Advantages } from '@/widgets/advantages'
@@ -14,13 +15,14 @@ import { Reviews } from '@/widgets/reviews'
 import { Services } from '@/widgets/services'
 
 export function HomePage() {
+  const locale = useLocale()
   const [topic, setTopic] = useState<RequestTopic>()
 
   // "Подробнее" on a service puts it into the request form and scrolls there.
   const pickService = useCallback((service: Service) => {
-    setTopic({ value: service.title, key: Date.now() })
+    setTopic({ value: service.title[locale], key: Date.now() })
     scrollToSection('request')
-  }, [])
+  }, [locale])
 
   return (
     <>

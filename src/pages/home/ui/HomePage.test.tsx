@@ -1,10 +1,11 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { HomePage } from './HomePage'
 import { reviews } from '@/entities/review'
 import { services } from '@/entities/service'
 import { navigation } from '@/shared/config'
+import { LocaleProvider } from '@/shared/i18n'
 
 const faq = [
   { question: 'Что нужно сообщить при обращении?', answer: /Бренд и модель техники/ },
@@ -24,7 +25,7 @@ describe('HomePage', () => {
 
   it('shows all services and brands', () => {
     render(<HomePage />)
-    for (const service of services) expect(screen.getByRole('heading', { name: service.title })).toBeInTheDocument()
+    for (const service of services) expect(screen.getByRole('heading', { name: service.title.ru })).toBeInTheDocument()
     for (const brand of ['Samsung', 'Dyson', 'LG', 'Bosch']) expect(screen.getByRole('img', { name: brand })).toBeInTheDocument()
   })
 
@@ -82,5 +83,61 @@ describe('HomePage', () => {
     expect(twoGis).toHaveAttribute('href', expect.stringContaining('2gis.kz'))
     expect(twoGis).toHaveAttribute('rel', 'noopener noreferrer')
     for (const link of screen.getAllByRole('link', { name: 'WhatsApp' })) expect(link).toHaveAttribute('href', expect.stringContaining('wa.me'))
+  })
+})
+
+describe('HomePage language versions', () => {
+  afterEach(() => {
+    window.history.replaceState(null, '', '/')
+    document.documentElement.lang = 'ru'
+  })
+
+  const renderSite = () =>
+    render(
+      <LocaleProvider>
+        <HomePage />
+      </LocaleProvider>,
+    )
+
+  it('switches to Kazakh in place and back', async () => {
+    renderSite()
+    const switcher = screen.getByRole('navigation', { name: 'Язык сайта' })
+    expect(within(switcher).getByRole('link', { name: 'Русский' })).toHaveAttribute('aria-current', 'true')
+
+    await userEvent.click(within(switcher).getByRole('link', { name: 'Қазақша' }))
+    expect(window.location.pathname).toBe('/kz/')
+    expect(document.documentElement.lang).toBe('kk')
+    expect(document.title).toBe('Expert Center — тұрмыстық техниканы жөндеу')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Тұрмыстық техниканыжөндеу')
+    expect(screen.getByRole('navigation', { name: 'Негізгі мәзір' })).toHaveTextContent('Қызметтер')
+    expect(screen.getByRole('button', { name: 'Толығырақ: Шаңсорғыштар' })).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('link', { name: 'Русский' }))
+    expect(window.location.pathname).toBe('/')
+    expect(document.documentElement.lang).toBe('ru')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Ремонт бытовойтехники')
+  })
+
+  it('opens the Kazakh version at /kz/ and follows the browser history', async () => {
+    window.history.replaceState(null, '', '/kz/')
+    renderSite()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Тұрмыстық техниканы')
+    await userEvent.click(screen.getByRole('button', { name: 'Толығырақ: Шаңсорғыштар' }))
+    expect(screen.getByLabelText('Техникаға не болды?')).toHaveValue('Шаңсорғыштар: ')
+
+    window.history.pushState(null, '', '/')
+    window.dispatchEvent(new PopStateEvent('popstate'))
+    expect(await screen.findByRole('heading', { name: 'Что мы ремонтируем' })).toBeInTheDocument()
+  })
+
+  it('has every visible text in Kazakh on the Kazakh version', () => {
+    window.history.replaceState(null, '', '/kz/')
+    const { container } = renderSite()
+    // Common Russian words must not appear outside names of people.
+    const text = [...container.querySelectorAll('h1, h2, h3, p, a, button, label, summary')]
+      .filter((el) => !el.closest('.review__name, .review__avatar'))
+      .map((el) => el.textContent)
+      .join(' ')
+    expect(text).not.toMatch(/(^|[\s(«])(и|в|с|на|по|для|что|мы|ремонт\S*|заявк\S*)(?=[\s,.!?:»]|$)/i)
   })
 })

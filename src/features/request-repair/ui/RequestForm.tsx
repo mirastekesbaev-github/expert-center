@@ -1,12 +1,60 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useLocale, type Localized } from '@/shared/i18n'
 import { formatPhone } from '@/shared/lib'
 import { ArrowRight } from '@/shared/ui'
 import { sendRequest } from '../model/send-request'
-import type { RepairRequest, RequestTopic, ValidationErrors } from '../model/types'
+import type { RepairRequest, RequestTopic, ValidationError, ValidationErrors } from '../model/types'
 import { validateRequest } from '../model/validate'
 import './request-form.css'
 
 type Status = 'idle' | 'sending' | 'sent' | 'whatsapp' | 'error'
+
+const texts: Localized<{
+  form: string
+  name: string
+  namePlaceholder: string
+  phone: string
+  problem: string
+  problemPlaceholder: string
+  submit: string
+  sending: string
+  whatsapp: string
+  error: string
+  sentTitle: string
+  sentText: string
+  errors: Record<ValidationError, string>
+}> = {
+  ru: {
+    form: 'Заявка на диагностику',
+    name: 'Имя',
+    namePlaceholder: 'Как к вам обращаться',
+    phone: 'Телефон',
+    problem: 'Что случилось с техникой?',
+    problemPlaceholder: 'Бренд, модель и что перестало работать',
+    submit: 'Отправить заявку',
+    sending: 'Отправляем…',
+    whatsapp: 'Мы открыли WhatsApp с текстом заявки — осталось нажать «Отправить».',
+    error: 'Не получилось отправить заявку. Попробуйте ещё раз или напишите нам в WhatsApp.',
+    sentTitle: 'Заявка отправлена',
+    sentText: 'Мы перезвоним в рабочее время и подберём удобное время для диагностики.',
+    errors: { required: 'Укажите номер телефона', invalid: 'Проверьте номер: нужно 10 цифр после +7' },
+  },
+  kk: {
+    form: 'Диагностикаға өтінім',
+    name: 'Атыңыз',
+    namePlaceholder: 'Сізге қалай жүгінейік',
+    phone: 'Телефон',
+    problem: 'Техникаға не болды?',
+    problemPlaceholder: 'Бренд, модель және не істемей қалды',
+    submit: 'Өтінім жіберу',
+    sending: 'Жіберіп жатырмыз…',
+    whatsapp: 'WhatsApp-ты өтінім мәтінімен аштық — тек «Жіберу» түймесін басыңыз.',
+    error: 'Өтінімді жіберу мүмкін болмады. Қайталап көріңіз немесе бізге WhatsApp-қа жазыңыз.',
+    sentTitle: 'Өтінім жіберілді',
+    sentText: 'Жұмыс уақытында қайта қоңырау шалып, диагностикаға ыңғайлы уақыт таңдаймыз.',
+    errors: { required: 'Телефон нөмірін көрсетіңіз', invalid: 'Нөмірді тексеріңіз: +7-ден кейін 10 цифр болуы керек' },
+  },
+}
 
 type Props = {
   /** Service picked on a card: put it at the start of the problem text. */
@@ -15,6 +63,8 @@ type Props = {
 }
 
 export function RequestForm({ topic, send = sendRequest }: Props) {
+  const locale = useLocale()
+  const t = texts[locale]
   const [values, setValues] = useState<RepairRequest>({ name: '', phone: '', problem: '' })
   const [errors, setErrors] = useState<ValidationErrors>({})
   const [status, setStatus] = useState<Status>('idle')
@@ -43,7 +93,7 @@ export function RequestForm({ topic, send = sendRequest }: Props) {
     if (Object.keys(found).length) return
     setStatus('sending')
     try {
-      setStatus(await send(values))
+      setStatus(await send(values, { locale }))
     } catch {
       setStatus('error')
     }
@@ -52,28 +102,28 @@ export function RequestForm({ topic, send = sendRequest }: Props) {
   if (status === 'sent') {
     return (
       <div className="request__card request__done" role="status">
-        <h3>Заявка отправлена</h3>
-        <p>Мы перезвоним в рабочее время и подберём удобное время для диагностики.</p>
+        <h3>{t.sentTitle}</h3>
+        <p>{t.sentText}</p>
       </div>
     )
   }
 
   return (
-    <form className="request__card" noValidate onSubmit={onSubmit} aria-label="Заявка на диагностику">
+    <form className="request__card" noValidate onSubmit={onSubmit} aria-label={t.form}>
       <div className="request__pair">
         <div className="field">
-          <label htmlFor="request-name">Имя</label>
+          <label htmlFor="request-name">{t.name}</label>
           <input
             id="request-name"
             name="name"
             autoComplete="name"
-            placeholder="Как к вам обращаться"
+            placeholder={t.namePlaceholder}
             value={values.name}
             onChange={(event) => update('name', event.target.value)}
           />
         </div>
         <div className="field">
-          <label htmlFor="request-phone">Телефон</label>
+          <label htmlFor="request-phone">{t.phone}</label>
           <input
             id="request-phone"
             name="phone"
@@ -89,36 +139,36 @@ export function RequestForm({ topic, send = sendRequest }: Props) {
           />
           {errors.phone && (
             <small id="phone-error" className="field__error">
-              {errors.phone}
+              {t.errors[errors.phone]}
             </small>
           )}
         </div>
       </div>
       <div className="field">
-        <label htmlFor="request-problem">Что случилось с техникой?</label>
+        <label htmlFor="request-problem">{t.problem}</label>
         <textarea
           id="request-problem"
           ref={problemRef}
           name="problem"
           rows={4}
-          placeholder="Бренд, модель и что перестало работать"
+          placeholder={t.problemPlaceholder}
           value={values.problem}
           onChange={(event) => update('problem', event.target.value)}
         />
       </div>
       <div className="request__actions">
         <button className="button button--amber" type="submit" disabled={status === 'sending'}>
-          {status === 'sending' ? 'Отправляем…' : 'Отправить заявку'}
+          {status === 'sending' ? t.sending : t.submit}
           <ArrowRight />
         </button>
         {status === 'whatsapp' && (
           <p className="request__note" role="status">
-            Мы открыли WhatsApp с текстом заявки — осталось нажать «Отправить».
+            {t.whatsapp}
           </p>
         )}
         {status === 'error' && (
           <p className="request__note request__note--error" role="alert">
-            Не получилось отправить заявку. Попробуйте ещё раз или напишите нам в WhatsApp.
+            {t.error}
           </p>
         )}
       </div>

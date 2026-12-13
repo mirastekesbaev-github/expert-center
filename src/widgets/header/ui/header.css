@@ -43,17 +43,6 @@
   gap: 12px;
 }
 
-.header__lang {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 42px;
-  padding: 0 14px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-}
-
 .header__burger {
   display: none;
   place-items: center;
@@ -110,10 +99,6 @@
 
   .header__logo {
     font-size: 21px;
-  }
-
-  .header__lang {
-    padding: 0 8px;
   }
 
   .mobile-menu {

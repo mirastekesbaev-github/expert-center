@@ -1,19 +1,33 @@
 import { contacts, socials } from '@/shared/config'
+import { useLocale } from '@/shared/i18n'
 import { ArrowRight, SocialIcon } from '@/shared/ui'
 import './contacts.css'
 
+const texts = {
+  ru: { overline: 'Контакты', title: 'Как нас найти', addresses: 'Наши адреса', socials: 'Мы в соцсетях', map: 'Открыть в 2ГИС' },
+  kk: {
+    overline: 'Байланыс',
+    title: 'Бізді қалай табуға болады',
+    addresses: 'Біздің мекенжайлар',
+    socials: 'Біз әлеуметтік желілердеміз',
+    map: '2ГИС-те ашу',
+  },
+}
+
 export function Contacts() {
+  const locale = useLocale()
+  const t = texts[locale]
   return (
     <section className="section contacts" id="contacts">
       <div className="container contacts__row">
         <div className="contacts__info" data-reveal="left">
-          <p className="overline">Контакты</p>
-          <h2 className="title">Как нас найти</h2>
-          <p className="lead lead--sm">{contacts.hours}</p>
+          <p className="overline">{t.overline}</p>
+          <h2 className="title">{t.title}</h2>
+          <p className="lead lead--sm">{contacts.hours[locale]}</p>
           <hr />
-          <p className="contacts__label">Наши адреса</p>
+          <p className="contacts__label">{t.addresses}</p>
           <hr />
-          <p className="contacts__label">Мы в соцсетях</p>
+          <p className="contacts__label">{t.socials}</p>
           <ul className="contacts__socials">
             {socials.map(({ name, href }) => (
               <li key={name}>
@@ -31,12 +45,12 @@ export function Contacts() {
           <div className="map__card">
             <p className="map__name">{contacts.brand}</p>
             <p className="map__address">
-              {contacts.address}
+              {contacts.address[locale]}
               <br />
-              {contacts.hoursShort}
+              {contacts.hoursShort[locale]}
             </p>
             <a className="button button--amber button--sm" href={contacts.twoGisUrl} target="_blank" rel="noopener noreferrer">
-              Открыть в 2ГИС
+              {t.map}
               <ArrowRight />
             </a>
           </div>
