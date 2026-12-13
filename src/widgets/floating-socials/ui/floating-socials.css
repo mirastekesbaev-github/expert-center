@@ -1,6 +1,6 @@
-/* Three airy glass circles in the bottom-right corner, top to bottom:
-   frosted, see-through, with a hairline border. They read on the dark
-   hero and on light sections alike. */
+/* Three circles in the bottom-right corner, top to bottom. Their fill is
+   the active thumb of the language switcher: an even, almost solid white
+   with a hairline light ring and a soft shadow. */
 .floating-socials {
   position: fixed;
   right: max(24px, env(safe-area-inset-right));
@@ -20,14 +20,11 @@
   height: 58px;
   border-radius: 50%;
   color: var(--brand);
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.92), rgb(255 255 255 / 0.8));
+  background: rgb(255 255 255 / 0.92);
   /* Paint under the border too, so a filled circle has no unpainted rim. */
   background-origin: border-box;
-  border: 1px solid rgb(255 255 255 / 0.85);
-  box-shadow:
-    0 14px 32px rgb(30 24 18 / 0.16),
-    0 2px 6px rgb(30 24 18 / 0.06),
-    inset 0 1px 0 rgb(255 255 255 / 0.9);
+  border: 1px solid rgb(255 255 255 / 0.4);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.2);
   backdrop-filter: blur(18px) saturate(160%);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
   /* They float in one after another when the page opens. */
@@ -36,7 +33,8 @@
     background 0.3s,
     color 0.3s,
     border-color 0.3s,
-    transform 0.3s cubic-bezier(0.34, 1.45, 0.5, 1);
+    box-shadow 0.3s,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .floating-socials__link--telegram {
@@ -52,7 +50,9 @@
   background: var(--brand);
   border-color: transparent;
   color: #fff;
-  transform: translateY(-2px) scale(1.06);
+  /* Only grows, never moves: a circle that lifted would slip out from
+     under a cursor at its bottom edge and flicker between states. */
+  transform: scale(1.06);
   /* No light rim on top of the filled circle, just a soft shadow below. */
   box-shadow: 0 12px 26px rgb(30 24 18 / 0.18);
 }
@@ -73,15 +73,13 @@
 }
 
 .floating-socials__link svg {
-  /* The glyphs fill about 60% of their 24px box: 40px gives a ~25px icon. */
-  width: 40px;
-  height: 40px;
-  stroke-width: 1.1;
+  width: 28px;
+  height: 28px;
 }
 
-/* Optical centering: the plane's weight sits up and to the right. */
-.floating-socials__link--telegram svg {
-  translate: -1.5px 1px;
+/* On hover the logo turns white on its brand color, Instagram included. */
+.floating-socials__link:hover svg path {
+  fill: currentColor;
 }
 
 /* WhatsApp is the main way to write: a faint ring breathes around it. */
@@ -158,8 +156,8 @@
   }
 
   .floating-socials__link svg {
-    width: 36px;
-    height: 36px;
+    width: 26px;
+    height: 26px;
   }
 
   /* No hover on touch screens. */
