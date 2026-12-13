@@ -30,21 +30,36 @@
     linear-gradient(180deg, rgb(12 11 10 / 0.6), rgb(12 11 10 / 0.35));
 }
 
-/* Logo on the left, the language switcher on the right, like the site's header. */
+/* Logo on the left, the language switcher on the right: the same width,
+   padding and place as the site's header (widgets/header/ui/header.css). */
 .error-page__top {
   position: absolute;
-  inset: 24px var(--pad) auto;
+  top: 16px;
+  left: 0;
+  right: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 24px;
+  width: calc(min(1288px, 100% - 2 * var(--pad)) + 56px);
+  margin-inline: auto;
+  padding: 10px 10px 10px 28px;
 }
 
 .error-page__logo {
-  font-size: 22px;
+  font-size: 25px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   color: #fff;
+}
+
+@media (max-width: 1100px) {
+  .error-page__top {
+    inset: 10px 12px auto;
+    width: auto;
+    margin-inline: 0;
+    padding-left: 22px;
+  }
 }
 
 .error-page__content {
@@ -188,11 +203,12 @@
   }
 
   .error-page__top {
-    inset: 16px 20px auto;
+    inset: 8px 10px auto;
+    padding: 8px 8px 8px 18px;
   }
 
   .error-page__logo {
-    font-size: 19px;
+    font-size: 21px;
   }
 
   .error-page__lead {
