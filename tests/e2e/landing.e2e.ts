@@ -403,6 +403,11 @@ for (const [code, title] of [[404, 'Страница не найдена'], [500
     await expect(page).toHaveTitle(new RegExp(`^${code} — `))
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(0)
+    // the language switcher swaps the text in place, the address stays
+    await page.getByRole('link', { name: 'Қазақша' }).click()
+    await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(title)
+    await expect(page).toHaveURL(new RegExp(`/${code}\\.html$`))
+    await page.getByRole('link', { name: 'Русский' }).click()
     await page.getByRole('link', { name: /На главную/ }).click()
     await expect(page).toHaveURL(/\/$/)
     await expect(page.locator('#services')).toBeAttached()

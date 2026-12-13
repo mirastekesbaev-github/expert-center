@@ -9,4 +9,4 @@ export {
   type Localized,
 } from './locales'
 export { pageMeta } from './meta'
-export { LocaleProvider, useLocale, useSetLocale } from './locale-context'
+export { LocaleInPlaceProvider, LocaleProvider, useLocale, useSetLocale } from './locale-context'

@@ -46,3 +46,26 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   const value = useMemo(() => ({ locale, setLocale }), [locale, setLocale])
   return <LocaleContext value={value}>{children}</LocaleContext>
 }
+
+/**
+ * The language without an address of its own: for pages such as 404 that
+ * Apache shows at any URL. Switching only swaps the text (with the same
+ * cross-fade); the address stays the one that failed.
+ */
+export function LocaleInPlaceProvider({ initial, children }: { initial: Locale; children: ReactNode }) {
+  const [locale, setState] = useState(initial)
+
+  useEffect(() => {
+    document.documentElement.lang = locale
+  }, [locale])
+
+  const setLocale = useCallback((next: Locale) => {
+    const swap = () => flushSync(() => setState(next))
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (document.startViewTransition && !calm) document.startViewTransition(swap)
+    else swap()
+  }, [])
+
+  const value = useMemo(() => ({ locale, setLocale }), [locale, setLocale])
+  return <LocaleContext value={value}>{children}</LocaleContext>
+}
