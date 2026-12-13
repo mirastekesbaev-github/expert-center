@@ -19,7 +19,9 @@
   width: 58px;
   height: 58px;
   border-radius: 50%;
-  color: var(--brand);
+  /* Calm by default: the logos are in the site's ink color; the brand
+     color appears only on hover. */
+  color: var(--ink);
   background: rgb(255 255 255 / 0.92);
   /* Paint under the border too, so a filled circle has no unpainted rim. */
   background-origin: border-box;
@@ -94,18 +96,13 @@
   height: 32px;
 }
 
-/* On hover the logo turns white on its brand color, Instagram included. */
-.floating-socials__link:hover svg path {
-  fill: currentColor;
-}
-
 /* WhatsApp is the main way to write: a faint ring breathes around it. */
 .floating-socials__link--whatsapp::before {
   content: '';
   position: absolute;
   inset: -1px;
   border-radius: 50%;
-  border: 1.5px solid var(--brand);
+  border: 1.5px solid var(--ink);
   opacity: 0;
   animation: floating-pulse 3.2s ease-out 2s infinite;
   pointer-events: none;

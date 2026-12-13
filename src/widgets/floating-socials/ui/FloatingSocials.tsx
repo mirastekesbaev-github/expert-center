@@ -24,7 +24,7 @@ export function FloatingSocials() {
           aria-label={t[name]}
           style={{ '--i': index } as CSSProperties}
         >
-          <SocialIcon name={name} size={28} colored />
+          <SocialIcon name={name} size={28} />
           <span className="floating-socials__label" aria-hidden>
             {t[name]}
           </span>
