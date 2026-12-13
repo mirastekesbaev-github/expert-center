@@ -366,3 +366,15 @@ test('floating buttons fill on hover only where there is a real pointer', async 
   // on touch screens a tap leaves no "stuck" brand fill behind
   await expect.poll(fill).toBe(canHover ? '1' : '0')
 })
+
+test('on phones the brand logos stand one per row, centered', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phones only')
+  const logos = page.locator('.brands__list li')
+  await logos.first().scrollIntoViewIfNeeded()
+  const boxes = await Promise.all((await logos.all()).map(async (logo) => (await logo.locator('img').boundingBox())!))
+  const middle = page.viewportSize()!.width / 2
+  for (let i = 0; i < boxes.length; i++) {
+    expect(Math.abs(boxes[i].x + boxes[i].width / 2 - middle)).toBeLessThanOrEqual(2)
+    if (i) expect(boxes[i].y).toBeGreaterThan(boxes[i - 1].y + boxes[i - 1].height)
+  }
+})
