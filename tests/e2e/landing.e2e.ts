@@ -381,3 +381,15 @@ test('on phones the brand logos stand one per row, centered', async ({ page, isM
     if (i) expect(boxes[i].y).toBeGreaterThan(boxes[i - 1].y + boxes[i - 1].height)
   }
 })
+
+test('the "ec" icons are linked and served', async ({ page, request }) => {
+  const hrefs = await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').evaluateAll((links) =>
+    links.map((link) => link.getAttribute('href')),
+  )
+  expect(hrefs).toEqual(['/favicon.ico', '/favicon.svg', '/apple-touch-icon.png'])
+  for (const href of hrefs) {
+    const response = await request.get(href!)
+    expect(response.ok()).toBe(true)
+    expect((await response.body()).length).toBeGreaterThan(100)
+  }
+})
