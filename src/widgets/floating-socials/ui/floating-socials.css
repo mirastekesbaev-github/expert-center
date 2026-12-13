@@ -13,6 +13,9 @@
 
 .floating-socials__link {
   --brand: #25d366;
+  /* Waves are white like the circle (and the switcher's active thumb). */
+  --wave: #fff;
+  --wave-strength: 85%;
   position: relative;
   display: grid;
   place-items: center;
@@ -71,9 +74,9 @@
   box-shadow: 0 10px 24px rgb(30 24 18 / 0.18);
 }
 
-.floating-socials__link--whatsapp:hover::before {
-  animation: none;
-  opacity: 0;
+.floating-socials__link:hover {
+  --wave: var(--brand);
+  --wave-strength: 40%;
 }
 
 .floating-socials__link--instagram::after {
@@ -96,16 +99,17 @@
   height: 32px;
 }
 
-/* WhatsApp is the main way to write: a faint ring breathes around it. */
-.floating-socials__link--whatsapp::before {
+/* While WhatsApp and Telegram "ring", waves spread out around the circle
+   in time with the shake of the logo: white like the circle by default, in the
+   brand color (the hover fill) while the cursor is on the circle. */
+.floating-socials__link--whatsapp::before,
+.floating-socials__link--telegram::before {
   content: '';
   position: absolute;
   inset: -1px;
   border-radius: 50%;
-  border: 1.5px solid var(--ink);
-  opacity: 0;
-  animation: floating-pulse 3.2s ease-out 2s infinite;
   pointer-events: none;
+  animation: floating-waves 3.2s ease-out 2.4s infinite;
 }
 
 /* The name drifts out to the left on hover, on the same frosted glass. */
@@ -138,6 +142,30 @@
   transform: translate(0, -50%);
 }
 
+/* WhatsApp and Telegram "ring" like the hero's phone: a short shake, then
+   a pause, both at the same time, also while hovered. */
+.floating-socials__link--whatsapp svg,
+.floating-socials__link--telegram svg {
+  animation: floating-ring 3.2s ease-in-out 2.4s infinite;
+}
+
+@keyframes floating-ring {
+  0%,
+  20%,
+  100% {
+    transform: rotate(0);
+  }
+  3%,
+  10%,
+  17% {
+    transform: rotate(-14deg);
+  }
+  6.5%,
+  13.5% {
+    transform: rotate(14deg);
+  }
+}
+
 @keyframes floating-in {
   from {
     opacity: 0;
@@ -145,15 +173,23 @@
   }
 }
 
-@keyframes floating-pulse {
+/* Two waves per ring, each a fading band of the wave color. */
+@keyframes floating-waves {
   0% {
-    transform: scale(1);
-    opacity: 0.7;
+    box-shadow:
+      0 0 0 0 color-mix(in srgb, var(--wave) var(--wave-strength), transparent),
+      0 0 0 0 color-mix(in srgb, var(--wave) var(--wave-strength), transparent);
   }
-  70%,
+  20% {
+    box-shadow:
+      0 0 0 14px transparent,
+      0 0 0 5px color-mix(in srgb, var(--wave) calc(var(--wave-strength) * 0.6), transparent);
+  }
+  40%,
   100% {
-    transform: scale(1.45);
-    opacity: 0;
+    box-shadow:
+      0 0 0 14px transparent,
+      0 0 0 22px transparent;
   }
 }
 
@@ -187,7 +223,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .floating-socials__link,
-  .floating-socials__link--whatsapp::before {
+  .floating-socials__link svg,
+  .floating-socials__link::before {
     animation: none;
   }
 }
