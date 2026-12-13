@@ -295,3 +295,29 @@ test('the header sticks as glass on every screen', async ({ page }, testInfo) =>
     .poll(() => page.locator('#process h2').evaluate((el) => el.getBoundingClientRect().top))
     .toBeGreaterThan(box!.y + box!.height)
 })
+
+test('the mobile menu opens and closes with an animation', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === 'desktop', 'no burger on wide screens')
+  const menu = page.locator('#mobile-menu')
+  const nav = page.getByRole('navigation', { name: 'Мобильное меню' })
+  const burger = page.locator('.header__burger')
+  await expect(menu).toBeHidden()
+
+  await burger.click()
+  await expect(nav).toBeVisible()
+  await expect(menu).toHaveCSS('opacity', '1')
+  await expect(menu).toHaveCSS('border-top-left-radius', '32px')
+  await expect(menu).toHaveCSS('backdrop-filter', /blur/)
+  // the last row arrives after the first ones
+  await expect(nav.getByRole('link', { name: 'Контакты', exact: true })).toHaveCSS('opacity', '1')
+  await expect(page.locator('.mobile-menu__actions').getByRole('link', { name: 'Записаться на диагностику' })).toBeVisible()
+
+  // closing fades it out first, then hides it
+  await burger.click()
+  const opacity = Number(await menu.evaluate((el) => getComputedStyle(el).opacity))
+  expect(opacity).toBeGreaterThan(0)
+  await expect(menu).toBeHidden()
+  // and its links are out of reach for the keyboard and screen readers
+  expect(await menu.evaluate((el) => (el as HTMLElement).inert)).toBe(true)
+  await expect(nav).toHaveCount(0)
+})

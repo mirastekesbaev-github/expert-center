@@ -1,14 +1,28 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { LanguageSwitcher } from '@/features/switch-language'
-import { contacts, navigation } from '@/shared/config'
+import { contacts, navigation, phoneUrl, type SectionId } from '@/shared/config'
 import { useLocale } from '@/shared/i18n'
 import { lockScroll, scrollToSection } from '@/shared/lib'
-import { Close, Menu } from '@/shared/ui'
+import { ArrowRight, Close, Menu, Phone } from '@/shared/ui'
 import './header.css'
 
 const texts = {
-  ru: { main: 'Основное меню', mobile: 'Мобильное меню', open: 'Открыть меню', close: 'Закрыть меню' },
-  kk: { main: 'Негізгі мәзір', mobile: 'Мобильді мәзір', open: 'Мәзірді ашу', close: 'Мәзірді жабу' },
+  ru: {
+    main: 'Основное меню',
+    mobile: 'Мобильное меню',
+    open: 'Открыть меню',
+    close: 'Закрыть меню',
+    call: 'Позвонить',
+    cta: 'Записаться на диагностику',
+  },
+  kk: {
+    main: 'Негізгі мәзір',
+    mobile: 'Мобильді мәзір',
+    open: 'Мәзірді ашу',
+    close: 'Мәзірді жабу',
+    call: 'Қоңырау шалу',
+    cta: 'Диагностикаға жазылу',
+  },
 }
 
 export function Header() {
@@ -57,6 +71,12 @@ export function Header() {
     }
   }, [open])
 
+  // Close first, scroll once the page is unlocked and laid out again.
+  const goTo = (id: SectionId) => {
+    setOpen(false)
+    requestAnimationFrame(() => scrollToSection(id))
+  }
+
   return (
     <header ref={headerRef} className="header">
       <a className="header__logo" href="#top">
@@ -85,23 +105,47 @@ export function Header() {
         </button>
       </div>
 
-      <div id="mobile-menu" className="mobile-menu" data-open={open} hidden={!open}>
+      {/* Always rendered, so it can animate out; hidden with visibility (CSS)
+          when closed, which also takes it out of the tab order. */}
+      <div id="mobile-menu" className="mobile-menu" data-open={open} inert={!open}>
         <nav aria-label={t.mobile}>
-          {navigation.map((item) => (
+          {navigation.map((item, index) => (
             <a
               key={item.id}
+              className="mobile-menu__link"
               href={`#${item.id}`}
+              style={{ '--i': index } as CSSProperties}
               onClick={(event) => {
-                // Close first, scroll once the page is unlocked and laid out again.
                 event.preventDefault()
-                setOpen(false)
-                requestAnimationFrame(() => scrollToSection(item.id))
+                goTo(item.id)
               }}
             >
+              <span className="mobile-menu__index" aria-hidden>
+                {String(index + 1).padStart(2, '0')}
+              </span>
               {item.label[locale]}
+              <span className="mobile-menu__arrow" aria-hidden>
+                <ArrowRight size={14} />
+              </span>
             </a>
           ))}
         </nav>
+        <div className="mobile-menu__actions" style={{ '--i': navigation.length } as CSSProperties}>
+          <a className="button mobile-menu__call" href={phoneUrl}>
+            <Phone size={16} />
+            {t.call}
+          </a>
+          <a
+            className="button button--amber"
+            href="#request"
+            onClick={(event) => {
+              event.preventDefault()
+              goTo('request')
+            }}
+          >
+            {t.cta}
+          </a>
+        </div>
       </div>
     </header>
   )
