@@ -316,7 +316,10 @@ test('the mobile menu opens and closes with an animation', async ({ page }, test
   // hours and socials below the list
   await expect(page.locator('.mobile-menu__hours')).toContainText('Пн–пт 09:00–18:00')
   await expect(page.locator('.mobile-menu__hours')).toContainText('сб–вс — выходные')
-  await expect(page.locator('.mobile-menu__socials').getByRole('link')).toHaveCount(3)
+  const socials = page.locator('.mobile-menu__socials')
+  await expect(socials.getByRole('link')).toHaveCount(2)
+  await expect(socials.getByRole('link', { name: 'WhatsApp', exact: true })).toBeVisible()
+  await expect(socials.getByRole('link', { name: 'Instagram', exact: true })).toBeVisible()
   // the last row arrives after the first ones
   await expect(nav.getByRole('link', { name: 'Контакты', exact: true })).toHaveCSS('opacity', '1')
 
