@@ -75,10 +75,6 @@
   transition: opacity 0.45s ease;
 }
 
-.floating-socials__link--telegram {
-  --brand: #229ed9;
-}
-
 /* The call button exists only on phones, where it replaces the hero's
    «Позвонить» (hidden there in hero.css). It fills with the site's amber. */
 .floating-socials__link--phone {
@@ -149,19 +145,12 @@
   height: 24px;
 }
 
-/* Telegram's logo is a full disc and reads a touch small next to the others. */
-.floating-socials__link--telegram svg {
-  width: 28px;
-  height: 28px;
-}
-
-/* While WhatsApp and Telegram "ring", a thin ring spreads out from the
+/* While the phone and WhatsApp "ring", a thin ring spreads out from the
    white circle and fades, like the one around the phone in «Позвонить»:
    white over the hero, dark over the other sections, in the brand color
    while the cursor is on the button. It starts with each shake. */
 .floating-socials__link--phone .floating-socials__icon::before,
-.floating-socials__link--whatsapp .floating-socials__icon::before,
-.floating-socials__link--telegram .floating-socials__icon::before {
+.floating-socials__link--whatsapp .floating-socials__icon::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -208,11 +197,10 @@
   transform: translate(0, -50%);
 }
 
-/* WhatsApp and Telegram "ring" like the hero's phone: a short shake, then
+/* The phone and WhatsApp "ring" like the hero's phone: a short shake, then
    a pause, both at the same time, also while hovered. */
 .floating-socials__link--phone svg,
-.floating-socials__link--whatsapp svg,
-.floating-socials__link--telegram svg {
+.floating-socials__link--whatsapp svg {
   animation: floating-ring 3.2s ease-in-out 2.4s infinite;
 }
 
@@ -270,11 +258,6 @@
   .floating-socials__link svg {
     width: 22px;
     height: 22px;
-  }
-
-  .floating-socials__link--telegram svg {
-    width: 26px;
-    height: 26px;
   }
 
   .floating-socials__link--phone {

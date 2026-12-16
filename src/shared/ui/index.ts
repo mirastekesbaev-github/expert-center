@@ -8,7 +8,6 @@ export {
   MapPin,
   Menu,
   Phone,
-  Telegram,
   WhatsApp,
   iconBase,
   type IconProps,

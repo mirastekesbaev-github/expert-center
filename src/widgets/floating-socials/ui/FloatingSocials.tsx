@@ -6,12 +6,12 @@ import { trackSurfaces } from '../model/surface'
 import './floating-socials.css'
 
 const labels: Localized<Record<SocialName, string> & { group: string; call: string }> = {
-  ru: { group: 'Связаться с нами', call: 'Позвонить', WhatsApp: 'Написать в WhatsApp', Telegram: 'Написать в Telegram', Instagram: 'Мы в Instagram' },
-  kk: { group: 'Бізбен байланысу', call: 'Қоңырау шалу', WhatsApp: 'WhatsApp-қа жазу', Telegram: 'Telegram-ға жазу', Instagram: 'Біз Instagram-дамыз' },
+  ru: { group: 'Связаться с нами', call: 'Позвонить', WhatsApp: 'Написать в WhatsApp', Instagram: 'Мы в Instagram' },
+  kk: { group: 'Бізбен байланысу', call: 'Қоңырау шалу', WhatsApp: 'WhatsApp-қа жазу', Instagram: 'Біз Instagram-дамыз' },
 }
 
 /**
- * WhatsApp, Telegram and Instagram as glass buttons (like «Позвонить») floating
+ * WhatsApp and Instagram as glass buttons (like «Позвонить») floating
  * in the bottom-right corner, top to bottom. On phones a call button sits on
  * top of them: the hero's «Позвонить» moves here there (CSS).
  */

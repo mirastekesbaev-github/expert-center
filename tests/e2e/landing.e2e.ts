@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test.beforeEach(async ({ page, context }) => {
   // Tests never leave the site: external pages are answered locally.
-  await context.route(/^https:\/\/(wa\.me|api\.whatsapp\.com|2gis\.kz|t\.me|www\.instagram\.com)\//, (route) =>
+  await context.route(/^https:\/\/(wa\.me|api\.whatsapp\.com|2gis\.kz|www\.instagram\.com)\//, (route) =>
     route.fulfill({ status: 200, contentType: 'text/html', body: '<title>external</title>' }),
   )
   await page.goto('/')
@@ -217,12 +217,13 @@ test('social buttons float in the bottom-right corner while scrolling', async ({
   const group = page.getByRole('navigation', { name: 'Связаться с нами' })
   const links = group.getByRole('link')
   // on phones a call button sits on top of them
-  await expect(links).toHaveCount(isMobile ? 4 : 3)
+  const linkCount = isMobile ? 3 : 2
+  await expect(links).toHaveCount(linkCount)
   await expect(links.first()).toHaveAccessibleName(isMobile ? 'Позвонить' : 'Написать в WhatsApp')
   const viewport = page.viewportSize()!
   const check = async () => {
-    const boxes = await Promise.all([...Array(isMobile ? 4 : 3).keys()].map(async (i) => (await links.nth(i).boundingBox())!))
-    // stacked top to bottom: (call,) WhatsApp, Telegram, Instagram
+    const boxes = await Promise.all([...Array(linkCount).keys()].map(async (i) => (await links.nth(i).boundingBox())!))
+    // stacked top to bottom: (call,) WhatsApp, Instagram
     for (let i = 1; i < boxes.length; i++) expect(boxes[i - 1].y).toBeLessThan(boxes[i].y)
     // the group sits in the corner (plus the scrollbar on desktop)
     const capsule = (await group.boundingBox())!
@@ -313,7 +314,8 @@ test('the mobile menu opens and closes with an animation', async ({ page }, test
   await expect(menu).toHaveCSS('border-top-left-radius', '32px')
   await expect(menu).toHaveCSS('backdrop-filter', /blur/)
   // hours and socials below the list
-  await expect(page.locator('.mobile-menu__hours')).toContainText('9:00–18:00')
+  await expect(page.locator('.mobile-menu__hours')).toContainText('Пн–пт 09:00–18:00')
+  await expect(page.locator('.mobile-menu__hours')).toContainText('сб–вс — выходные')
   await expect(page.locator('.mobile-menu__socials').getByRole('link')).toHaveCount(3)
   // the last row arrives after the first ones
   await expect(nav.getByRole('link', { name: 'Контакты', exact: true })).toHaveCSS('opacity', '1')

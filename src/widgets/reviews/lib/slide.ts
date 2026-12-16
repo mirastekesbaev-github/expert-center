@@ -4,13 +4,14 @@
  * look like the row moving one card to the left (`direction` 1) or to the
  * right (-1):
  *   1. before the update, a copy of the card that is about to disappear
- *      slides out and fades away;
+ *      slides out, shrinks slightly and fades away;
  *   2. after it, every visible card starts one step back where it was and
- *      glides into its new place, while the new card fades in.
+ *      glides into its new place, while the new card grows and fades in.
  */
 
-const DURATION = 550
-const EASING = 'cubic-bezier(0.22, 1, 0.36, 1)'
+const DURATION = 820
+const EASING = 'cubic-bezier(0.3, 0.7, 0.3, 1)'
+const EDGE_SCALE = 0.94
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
@@ -51,10 +52,13 @@ export function slideOut(list: HTMLElement | null, direction: number) {
   })
   host.append(ghost)
   ghost
-    .animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-direction * stepOf(list, cards)}px)`, opacity: 0 }], {
-      duration: DURATION * 0.8,
-      easing: EASING,
-    })
+    .animate(
+      [
+        { transform: 'translateX(0) scale(1)', opacity: 1 },
+        { transform: `translateX(${-direction * stepOf(list, cards)}px) scale(${EDGE_SCALE})`, opacity: 0 },
+      ],
+      { duration: DURATION, easing: EASING },
+    )
     .finished.catch(() => {})
     .finally(() => ghost.remove())
 }
@@ -64,11 +68,15 @@ export function slideIn(list: HTMLElement | null, direction: number) {
   if (!list || !direction || reducedMotion()) return
   const cards = visibleCards(list)
   if (!cards.length || typeof cards[0].animate !== 'function') return
-  const step = stepOf(list, cards)
+  const offset = direction * stepOf(list, cards)
   const entering = direction > 0 ? cards[cards.length - 1] : cards[0]
   for (const card of cards) {
-    const from = { transform: `translateX(${direction * step}px)`, ...(card === entering && { opacity: 0 }) }
-    const to = { transform: 'none', ...(card === entering && { opacity: 1 }) }
+    const from = card === entering
+      ? { transform: `translateX(${offset}px) scale(${EDGE_SCALE})`, opacity: 0 }
+      : { transform: `translateX(${offset}px)` }
+    const to = card === entering
+      ? { transform: 'translateX(0) scale(1)', opacity: 1 }
+      : { transform: 'none' }
     card.animate([from, to], { duration: DURATION, easing: EASING })
   }
 }

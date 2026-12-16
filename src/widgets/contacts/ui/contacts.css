@@ -6,7 +6,7 @@
   display: grid;
   grid-template-columns: 520fr 696fr;
   gap: 72px;
-  align-items: start;
+  align-items: center;
 }
 
 .contacts__info hr {
@@ -24,6 +24,12 @@
 .contacts__label {
   font-size: 14px;
   font-weight: 500;
+}
+
+.contacts__address {
+  margin-top: 8px;
+  font-size: 16px;
+  color: var(--body);
 }
 
 .contacts__socials {

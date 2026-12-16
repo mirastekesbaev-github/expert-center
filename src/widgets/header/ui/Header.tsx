@@ -139,7 +139,7 @@ export function Header() {
         </nav>
         {/* Below the list: opening hours and the socials. */}
         <div className="mobile-menu__footer" style={{ '--i': navigation.length } as CSSProperties}>
-          {/* "Ежедневно 9:00–18:00, вс — выходной" on two lines: hours, day off. */}
+          {/* Opening hours and days off on separate lines. */}
           <p className="mobile-menu__hours">
             {contacts.hoursShort[locale].split(', ').map((part) => (
               <span key={part}>{part}</span>

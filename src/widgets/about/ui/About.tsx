@@ -62,7 +62,7 @@ export function About() {
           <p className="lead">{terms.text}</p>
           <a className="link-arrow" href="#request">
             {terms.cta}
-            <ArrowRight size={20} />
+            <ArrowRight />
           </a>
         </div>
       </div>

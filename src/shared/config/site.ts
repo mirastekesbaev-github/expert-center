@@ -1,10 +1,6 @@
 import type { Localized } from '@/shared/i18n'
 
 // Site-wide settings: the menu and the center's contacts.
-//
-// TODO before launch: replace the placeholders from the design —
-// the phone and WhatsApp numbers, Telegram and Instagram accounts, the address and
-// the 2GIS card of the center and its coordinates.
 
 export const navigation: readonly { id: 'services' | 'brands' | 'about' | 'process' | 'contacts'; label: Localized }[] = [
   { id: 'services', label: { ru: 'Услуги', kk: 'Қызметтер' } },
@@ -19,19 +15,17 @@ export type SectionId = (typeof navigation)[number]['id'] | 'top' | 'faq' | 'req
 export const contacts = {
   brand: 'Expert Center',
   hours: {
-    ru: 'Принимаем технику ежедневно с 9:00 до 18:00, в воскресенье выходной.',
-    kk: 'Техниканы күн сайын 9:00-ден 18:00-ге дейін қабылдаймыз, жексенбі — демалыс күні.',
+    ru: 'Принимаем технику с понедельника по пятницу с 09:00 до 18:00. Суббота и воскресенье — выходные.',
+    kk: 'Техниканы дүйсенбіден жұмаға дейін 09:00–18:00 аралығында қабылдаймыз. Сенбі мен жексенбі — демалыс күндері.',
   } satisfies Localized,
-  hoursShort: { ru: 'Ежедневно 9:00–18:00, вс — выходной', kk: 'Күн сайын 9:00–18:00, жс — демалыс' } satisfies Localized,
-  address: { ru: 'г. Алматы, ул. Кабанбай батыра, 150', kk: 'Алматы қ., Қабанбай батыр к-сі, 150' } satisfies Localized,
-  /** Number for calls, in the international format. */
-  phone: '+77000000000',
-  whatsappPhone: '77000000000',
-  telegram: 'https://t.me/expertcenter_kz',
-  instagram: 'https://www.instagram.com/expertcenter.kz',
-  twoGisUrl: 'https://2gis.kz/almaty/search/Expert%20Center',
-  /** The pin on the map, [longitude, latitude]. Placeholder: take it from the center's 2GIS card. */
-  coordinates: [76.9286, 43.2507] as readonly [number, number],
+  hoursShort: { ru: 'Пн–пт 09:00–18:00, сб–вс — выходные', kk: 'Дс–жм 09:00–18:00, сб–жс — демалыс' } satisfies Localized,
+  address: { ru: 'г. Шымкент, мкр-н Күншығыс, 45', kk: 'Шымкент қ., Күншығыс шағынауданы, 45' } satisfies Localized,
+  /** Shared number for calls and WhatsApp, in international format. */
+  phone: '+77057621666',
+  instagram: 'https://www.instagram.com/expertcenter_dyson/',
+  twoGisUrl: 'https://2gis.kz/shymkent/geo/22659371323786341',
+  /** Coordinates of the building in 2GIS, [longitude, latitude]. */
+  coordinates: [69.643128, 42.337065] as readonly [number, number],
 } as const
 
 /**
@@ -46,4 +40,4 @@ export const twoGis = {
 export const phoneUrl = `tel:${contacts.phone}`
 
 export const whatsappUrl = (text?: string) =>
-  `https://wa.me/${contacts.whatsappPhone}${text ? `?text=${encodeURIComponent(text)}` : ''}`
+  `https://wa.me/${contacts.phone.slice(1)}${text ? `?text=${encodeURIComponent(text)}` : ''}`

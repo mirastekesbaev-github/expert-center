@@ -32,19 +32,17 @@ describe('HomePage', () => {
     expect(request).toHaveAccessibleName('Записаться на диагностику')
   })
 
-  it('floats call (phones only), WhatsApp, Telegram and Instagram buttons, top to bottom', () => {
+  it('floats call (phones only), WhatsApp and Instagram buttons, top to bottom', () => {
     render(<HomePage />)
     const [call, ...links] = within(screen.getByRole('navigation', { name: 'Связаться с нами' })).getAllByRole('link')
     expect(call).toHaveAccessibleName('Позвонить')
-    expect(call).toHaveAttribute('href', expect.stringMatching(/^tel:/))
+    expect(call).toHaveAttribute('href', 'tel:+77057621666')
     expect(links.map((link) => link.getAttribute('aria-label'))).toEqual([
       'Написать в WhatsApp',
-      'Написать в Telegram',
       'Мы в Instagram',
     ])
-    expect(links[0]).toHaveAttribute('href', expect.stringContaining('wa.me'))
-    expect(links[1]).toHaveAttribute('href', expect.stringContaining('t.me'))
-    expect(links[2]).toHaveAttribute('href', expect.stringContaining('instagram.com'))
+    expect(links[0]).toHaveAttribute('href', 'https://wa.me/77057621666')
+    expect(links[1]).toHaveAttribute('href', 'https://www.instagram.com/expertcenter_dyson/')
     for (const link of links) expect(link).toHaveAttribute('rel', 'noopener noreferrer')
   })
 

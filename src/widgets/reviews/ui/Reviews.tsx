@@ -39,17 +39,19 @@ export function Reviews() {
           <h2 className="title title--md">{t.title}</h2>
         </div>
         <div className="reviews__carousel" data-reveal="zoom">
-          <button type="button" className="round-button reviews__prev" aria-label={t.prev} onClick={() => move(-1)}>
-            <ArrowLeft />
-          </button>
           <ul ref={listRef} className="reviews__list" aria-live="polite">
             {ordered.map((review, index) => (
               <ReviewCard key={review.name} review={review} position={index} />
             ))}
           </ul>
-          <button type="button" className="round-button reviews__next" aria-label={t.next} onClick={() => move(1)}>
-            <ArrowRight />
-          </button>
+          <div className="reviews__controls">
+            <button type="button" className="round-button" aria-label={t.prev} onClick={() => move(-1)}>
+              <ArrowLeft />
+            </button>
+            <button type="button" className="round-button" aria-label={t.next} onClick={() => move(1)}>
+              <ArrowRight />
+            </button>
+          </div>
         </div>
       </div>
     </section>

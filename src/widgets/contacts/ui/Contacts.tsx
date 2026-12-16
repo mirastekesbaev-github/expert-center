@@ -5,11 +5,11 @@ import { LiveMap } from './LiveMap'
 import './contacts.css'
 
 const texts = {
-  ru: { overline: 'Контакты', title: 'Как нас найти', addresses: 'Наши адреса', socials: 'Мы в соцсетях', map: 'Открыть в 2ГИС' },
+  ru: { overline: 'Контакты', title: 'Как нас найти', address: 'Наш адрес', socials: 'Мы в соцсетях', map: 'Открыть в 2ГИС' },
   kk: {
     overline: 'Байланыс',
     title: 'Бізді қалай табуға болады',
-    addresses: 'Біздің мекенжайлар',
+    address: 'Біздің мекенжайымыз',
     socials: 'Біз әлеуметтік желілердеміз',
     map: '2ГИС-те ашу',
   },
@@ -26,7 +26,8 @@ export function Contacts() {
           <h2 className="title">{t.title}</h2>
           <p className="lead lead--sm">{contacts.hours[locale]}</p>
           <hr />
-          <p className="contacts__label">{t.addresses}</p>
+          <p className="contacts__label">{t.address}</p>
+          <p className="contacts__address">{contacts.address[locale]}</p>
           <hr />
           <p className="contacts__label">{t.socials}</p>
           <ul className="contacts__socials">

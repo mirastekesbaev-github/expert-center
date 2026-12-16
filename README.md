@@ -15,8 +15,7 @@ npm run build:stage  # сборка для stage (robots noindex)
 npm run test:e2e     # e2e по собранному dist/ (сначала npm run build)
 ```
 
-Все тексты и ссылки лежат в `src/content.ts`. Перед запуском нужно заменить заглушки:
-номер WhatsApp, ссылки на Telegram и Instagram, адрес, карточку 2ГИС и отзывы.
+Контакты, график работы, ссылка на Instagram и адрес в 2ГИС заданы в `src/shared/config/site.ts`.
 
 Заявки с формы уходят POST-запросом на `VITE_REQUEST_ENDPOINT`, если он задан (см. `.env.example`).
 Если он не задан, открывается WhatsApp с готовым текстом заявки.
