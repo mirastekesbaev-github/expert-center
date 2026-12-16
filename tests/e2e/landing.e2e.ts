@@ -51,14 +51,17 @@ test('the whole service card is clickable', async ({ page }) => {
   await card.click({ position: { x: 40, y: 60 } })
   const problem = page.getByLabel('Что случилось с техникой?')
   await expect(problem).toBeInViewport()
-  await expect(problem).toHaveValue('Пылесосы: ')
+  await expect(problem).toHaveValue('')
+  await expect(problem).not.toBeFocused()
 })
 
-test('a service card fills in the request form', async ({ page }) => {
-  await page.getByRole('button', { name: 'Подробнее: Кухонная техника' }).click()
+test('a service card scrolls back to the form without changing its contents or focusing it', async ({ page }) => {
   const problem = page.getByLabel('Что случилось с техникой?')
+  await problem.fill('Не включается')
+  await page.getByRole('button', { name: 'Подробнее: Кухонная техника' }).click()
   await expect(problem).toBeInViewport()
-  await expect(problem).toHaveValue('Кухонная техника: ')
+  await expect(problem).toHaveValue('Не включается')
+  await expect(problem).not.toBeFocused()
 })
 
 test('request form validates the name and the phone and hands the request to WhatsApp', async ({ page }) => {

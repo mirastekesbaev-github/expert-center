@@ -63,11 +63,4 @@ describe('RequestForm', () => {
     await userEvent.click(screen.getByRole('button', { name: /Отправить заявку/ }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Не получилось отправить заявку')
   })
-
-  it('puts a picked service into the problem field', () => {
-    const { rerender } = render(<RequestForm topic={{ value: 'Пылесосы', key: 1 }} />)
-    expect(screen.getByLabelText('Что случилось с техникой?')).toHaveValue('Пылесосы: ')
-    rerender(<RequestForm topic={{ value: 'Кухонная техника', key: 2 }} />)
-    expect(screen.getByLabelText('Что случилось с техникой?')).toHaveValue('Кухонная техника: ')
-  })
 })

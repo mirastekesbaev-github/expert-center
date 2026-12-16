@@ -1,10 +1,10 @@
 import { BrandLogo, brands } from '@/entities/brand'
-import { ServiceCard, services, type Service } from '@/entities/service'
+import { ServiceCard, services } from '@/entities/service'
 import { useLocale } from '@/shared/i18n'
 import { revealDelay } from '@/shared/lib'
 import './services.css'
 
-type Props = { onPick: (service: Service) => void }
+type Props = { onPick: () => void }
 
 const texts = {
   ru: { overline: 'Услуги', title: 'Что мы ремонтируем', brandsOverline: 'Бренды', brandsTitle: 'С какими брендами работаем' },

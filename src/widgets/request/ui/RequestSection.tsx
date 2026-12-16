@@ -1,4 +1,4 @@
-import { RequestForm, type RequestTopic } from '@/features/request-repair'
+import { RequestForm } from '@/features/request-repair'
 import { useLocale } from '@/shared/i18n'
 import './request-section.css'
 
@@ -15,7 +15,7 @@ const texts = {
   },
 }
 
-export function RequestSection({ topic }: { topic?: RequestTopic }) {
+export function RequestSection() {
   const t = texts[useLocale()]
   return (
     <section className="section request" id="request">
@@ -30,7 +30,7 @@ export function RequestSection({ topic }: { topic?: RequestTopic }) {
           <p className="lead">{t.lead}</p>
         </div>
         <div data-reveal="right">
-          <RequestForm topic={topic} />
+          <RequestForm />
         </div>
       </div>
     </section>

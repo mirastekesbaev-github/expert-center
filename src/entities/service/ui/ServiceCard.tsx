@@ -3,7 +3,7 @@ import { ArrowRight } from '@/shared/ui'
 import type { Service } from '../model/services'
 import './service-card.css'
 
-type Props = { service: Service; onMore: (service: Service) => void }
+type Props = { service: Service; onMore: () => void }
 
 const BOX = { width: 308.5, height: 231 }
 const pctX = (value: number) => `${(value / BOX.width) * 100}%`
@@ -36,7 +36,7 @@ export function ServiceCard({ service, onMore }: Props) {
           type="button"
           className="service-card__more"
           aria-label={`${more[locale]}: ${title}`}
-          onClick={() => onMore(service)}
+          onClick={onMore}
         >
           {more[locale]}
           <span className="round-arrow" aria-hidden>

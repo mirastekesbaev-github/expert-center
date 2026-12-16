@@ -76,10 +76,13 @@ describe('HomePage', () => {
     for (const brand of ['Samsung', 'Dyson', 'LG', 'Bosch']) expect(screen.getByRole('img', { name: brand })).toBeInTheDocument()
   })
 
-  it('fills the form when a service card is picked', async () => {
+  it('keeps typed text and avoids focusing the form when a service card is clicked', async () => {
     render(<HomePage />)
+    const problem = screen.getByLabelText('Что случилось с техникой?')
+    await userEvent.type(problem, 'Не включается')
     await userEvent.click(screen.getByRole('button', { name: 'Подробнее: Пылесосы' }))
-    expect(screen.getByLabelText('Что случилось с техникой?')).toHaveValue('Пылесосы: ')
+    expect(problem).toHaveValue('Не включается')
+    expect(problem).not.toHaveFocus()
   })
 
   it('opens one FAQ answer at a time', async () => {
@@ -172,8 +175,6 @@ describe('HomePage language versions', () => {
     window.history.replaceState(null, '', '/kz/')
     renderSite()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Тұрмыстық техниканы')
-    await userEvent.click(screen.getByRole('button', { name: 'Толығырақ: Шаңсорғыштар' }))
-    expect(screen.getByLabelText('Техникаға не болды?')).toHaveValue('Шаңсорғыштар: ')
 
     window.history.pushState(null, '', '/')
     window.dispatchEvent(new PopStateEvent('popstate'))

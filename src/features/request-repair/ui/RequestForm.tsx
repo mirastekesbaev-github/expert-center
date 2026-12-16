@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useLocale, type Localized } from '@/shared/i18n'
 import { formatPhone } from '@/shared/lib'
 import { ArrowRight } from '@/shared/ui'
 import { sendRequest } from '../model/send-request'
-import type { RepairRequest, RequestTopic, ValidationError, ValidationErrors } from '../model/types'
+import type { RepairRequest, ValidationError, ValidationErrors } from '../model/types'
 import { NAME_MAX, validateRequest } from '../model/validate'
 import './request-form.css'
 
@@ -73,29 +73,15 @@ const texts: Localized<{
 }
 
 type Props = {
-  /** Service picked on a card: put it at the start of the problem text. */
-  topic?: RequestTopic
   send?: typeof sendRequest
 }
 
-export function RequestForm({ topic, send = sendRequest }: Props) {
+export function RequestForm({ send = sendRequest }: Props) {
   const locale = useLocale()
   const t = texts[locale]
   const [values, setValues] = useState<RepairRequest>({ name: '', phone: '', problem: '' })
   const [errors, setErrors] = useState<ValidationErrors>({})
   const [status, setStatus] = useState<Status>('idle')
-  const problemRef = useRef<HTMLTextAreaElement>(null)
-
-  // A newly picked service replaces the problem text (state adjusted during render).
-  const [appliedTopic, setAppliedTopic] = useState<number>()
-  if (topic && topic.key !== appliedTopic) {
-    setAppliedTopic(topic.key)
-    setValues((current) => ({ ...current, problem: `${topic.value}: ` }))
-  }
-
-  useEffect(() => {
-    if (topic) problemRef.current?.focus({ preventScroll: true })
-  }, [topic])
 
   const update = (field: keyof RepairRequest, value: string) => {
     setValues((current) => ({ ...current, [field]: field === 'phone' ? formatPhone(value) : value }))
@@ -174,7 +160,6 @@ export function RequestForm({ topic, send = sendRequest }: Props) {
         <label htmlFor="request-problem">{t.problem}</label>
         <textarea
           id="request-problem"
-          ref={problemRef}
           name="problem"
           rows={4}
           placeholder={t.problemPlaceholder}
