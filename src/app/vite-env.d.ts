@@ -2,6 +2,4 @@
 
 interface ImportMetaEnv {
   readonly VITE_REQUEST_ENDPOINT?: string
-  readonly VITE_2GIS_KEY?: string
-  readonly VITE_2GIS_STYLE?: string
 }

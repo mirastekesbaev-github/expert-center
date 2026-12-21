@@ -162,6 +162,7 @@ export function RequestForm({ send = sendRequest }: Props) {
           id="request-problem"
           name="problem"
           rows={4}
+            maxLength={2000}
           placeholder={t.problemPlaceholder}
           value={values.problem}
           onChange={(event) => update('problem', event.target.value)}

@@ -12,6 +12,13 @@ export const navigation: readonly { id: 'services' | 'brands' | 'about' | 'proce
 
 export type SectionId = (typeof navigation)[number]['id'] | 'top' | 'faq' | 'request' | 'reviews'
 
+const twoGisOrganizationId = '70000001120127084'
+const twoGisWidgetOptions = {
+  pos: { lat: 42.33751534767049, lon: 69.64297771453859, zoom: 16 },
+  opt: { city: 'shymkent' },
+  org: twoGisOrganizationId,
+}
+
 export const contacts = {
   brand: 'Expert Center',
   hours: {
@@ -23,19 +30,9 @@ export const contacts = {
   /** Shared number for calls and WhatsApp, in international format. */
   phone: '+77057621666',
   instagram: 'https://www.instagram.com/expertcenter_dyson/',
-  twoGisUrl: 'https://2gis.kz/shymkent/geo/22659371323786341',
-  /** Coordinates of the building in 2GIS, [longitude, latitude]. */
-  coordinates: [69.643128, 42.337065] as readonly [number, number],
+  twoGisUrl: `https://2gis.kz/shymkent/firm/${twoGisOrganizationId}`,
+  twoGisWidgetUrl: `https://widgets.2gis.com/widget?type=firmsonmap&options=${encodeURIComponent(JSON.stringify(twoGisWidgetOptions))}`,
 } as const
-
-/**
- * Key for the live 2GIS map (MapGL JS API), from the build environment.
- * Without it the contacts section shows the drawn map scheme.
- */
-export const twoGis = {
-  key: import.meta.env.VITE_2GIS_KEY || undefined,
-  styleId: import.meta.env.VITE_2GIS_STYLE || undefined,
-}
 
 export const phoneUrl = `tel:${contacts.phone}`
 

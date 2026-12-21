@@ -17,21 +17,16 @@ npm run test:e2e     # e2e по собранному dist/ (сначала npm r
 
 Контакты, график работы, ссылка на Instagram и адрес в 2ГИС заданы в `src/shared/config/site.ts`.
 
-Заявки с формы уходят POST-запросом на `VITE_REQUEST_ENDPOINT`, если он задан (см. `.env.example`).
-Если он не задан, открывается WhatsApp с готовым текстом заявки.
+В собранном сайте форма отправляет заявки на `/request.php`. Почтовый транспорт PHP на Plesk
+отправляет письма с основного сайта на `expertdysoncenter17@gmail.com`, а со stage
+с установленной страницей входа — на `mirastekesbaev@gmail.com`. Для доставки хостинг
+должен разрешать исходящую почту от `no-reply@expert-center.kz`.
+В режиме разработки без настроенного `VITE_REQUEST_ENDPOINT` форма открывает WhatsApp.
+Переменная `VITE_REQUEST_ENDPOINT` позволяет указать другой обработчик.
 
-### Карта 2ГИС
+### Карта в контактах
 
-В «Контактах» живая карта 2ГИС (MapGL JS API) появляется, если при сборке задан ключ
-`VITE_2GIS_KEY`. Без ключа показывается нарисованная схема.
-
-1. Получить ключ MapGL JS API в кабинете разработчика 2ГИС (platform.2gis.ru) и ограничить
-   его доменами `expert-center.kz`, `stage.expert-center.kz` и `localhost`.
-2. Для CI: GitHub → Settings → Secrets and variables → Actions → **Variables** →
-   `TWOGIS_KEY` (ключ всё равно виден в коде страницы, поэтому это переменная, а не секрет).
-   Необязательно: `TWOGIS_STYLE` — id стиля из редактора styles.2gis.com.
-3. Локально: `VITE_2GIS_KEY=...` в `.env.local` (в git не попадает).
-4. Координаты метки: `contacts.coordinates` в `src/shared/config/site.ts` (долгота, широта).
+В разделе «Контакты» встроен виджет 2ГИС с меткой центра. Ссылка под адресом открывает карточку компании в 2gis.
 
 ## Языки
 

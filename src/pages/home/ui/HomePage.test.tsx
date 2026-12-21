@@ -127,12 +127,28 @@ describe('HomePage', () => {
     expect(screen.getByRole('button', { name: 'Открыть меню' })).toHaveAttribute('aria-expanded', 'false')
   })
 
+  it('links to 2gis directly below the address', () => {
+    render(<HomePage />)
+    const mapLink = screen.getByRole('link', { name: 'Открыть карту в 2gis' })
+    expect(mapLink).toHaveAttribute('href', 'https://2gis.kz/shymkent/firm/70000001120127084')
+    expect(screen.getByText('г. Шымкент, мкр-н Күншығыс, 45').nextElementSibling).toContainElement(mapLink)
+  })
+
   it('links the 2GIS card and socials to external pages safely', () => {
     render(<HomePage />)
-    const twoGis = screen.getByRole('link', { name: /Открыть в 2ГИС/ })
+    const twoGis = screen.getByRole('link', { name: 'Открыть карту в 2gis' })
     expect(twoGis).toHaveAttribute('href', expect.stringContaining('2gis.kz'))
     expect(twoGis).toHaveAttribute('rel', 'noopener noreferrer')
     for (const link of screen.getAllByRole('link', { name: 'WhatsApp' })) expect(link).toHaveAttribute('href', expect.stringContaining('wa.me'))
+  })
+
+  it('shows a single map with the 2GIS organization widget', () => {
+    const { container } = render(<HomePage />)
+    const twoGis = screen.getByTitle('Карта Expert Center в 2ГИС')
+    expect(container.querySelectorAll('#contacts iframe')).toHaveLength(1)
+    const url = new URL(twoGis.getAttribute('src')!)
+    expect(url.origin).toBe('https://widgets.2gis.com')
+    expect(JSON.parse(url.searchParams.get('options')!)).toMatchObject({ org: '70000001120127084' })
   })
 })
 

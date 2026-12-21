@@ -19,6 +19,20 @@ describe('requestMessage', () => {
 })
 
 describe('sendRequest', () => {
+  it('sends a deployed form to the site mail handler and requires its acknowledgement', async () => {
+    vi.stubEnv('PROD', true)
+    vi.stubEnv('VITE_REQUEST_ENDPOINT', undefined)
+    try {
+      const fetchImpl = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response(null, { status: 204 }))
+      await expect(sendRequest(request, { fetchImpl })).resolves.toBe('sent')
+      expect(fetchImpl).toHaveBeenCalledWith('/request.php', expect.objectContaining({ method: 'POST' }))
+      fetchImpl.mockResolvedValueOnce(new Response('<html>Login page</html>', { status: 200 }))
+      await expect(sendRequest(request, { fetchImpl })).rejects.toThrow('200')
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+
   it('posts JSON to the endpoint when one is configured', async () => {
     const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 204 }))
     await expect(sendRequest(request, { endpoint: '/api/request', fetchImpl })).resolves.toBe('sent')

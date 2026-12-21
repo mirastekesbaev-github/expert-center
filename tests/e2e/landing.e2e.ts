@@ -64,7 +64,8 @@ test('a service card scrolls back to the form without changing its contents or f
   await expect(problem).not.toBeFocused()
 })
 
-test('request form validates the name and the phone and hands the request to WhatsApp', async ({ page }) => {
+test('request form validates the name and phone and submits the repair request', async ({ page }) => {
+  await page.route('**/request.php', (route) => route.fulfill({ status: 204 }))
   const form = page.getByRole('form', { name: 'Заявка на диагностику' })
   await form.getByRole('button', { name: 'Отправить заявку' }).click()
   const nameError = form.getByText('Укажите, как к вам обращаться')
@@ -83,15 +84,14 @@ test('request form validates the name and the phone and hands the request to Wha
   await expect(form.getByLabel('Телефон')).toHaveValue('+7 (701) 123-45-67')
   await form.getByLabel('Что случилось с техникой?').fill('Фен не включается')
 
-  const popupPromise = page.waitForEvent('popup')
+  const requestPromise = page.waitForRequest((request) => new URL(request.url()).pathname === '/request.php')
   await form.getByRole('button', { name: 'Отправить заявку' }).click()
-  const popup = await popupPromise
-  const url = new URL(popup.url())
-  expect(url.hostname).toBe('wa.me')
-  expect(url.searchParams.get('text')).toContain('Телефон: +77011234567')
-  expect(url.searchParams.get('text')).toContain('Неисправность: Фен не включается')
-  await popup.close()
-  await expect(form.getByText(/открыли WhatsApp/)).toBeVisible()
+  const request = await requestPromise
+  expect(request.method()).toBe('POST')
+  expect(request.postDataJSON()).toEqual({
+    name: 'Айгерим', phone: '+77011234567', problem: 'Фен не включается', locale: 'ru',
+  })
+  await expect(page.getByText('Заявка отправлена')).toBeVisible()
 })
 
 test('FAQ answers expand and collapse smoothly', async ({ page }) => {
@@ -156,7 +156,7 @@ test('shows as many reviews as the layout fits', async ({ page }, testInfo) => {
 })
 
 test('2GIS button opens the 2GIS page in a new tab', async ({ page }) => {
-  const link = page.getByRole('link', { name: /Открыть в 2ГИС/ })
+  const link = page.getByRole('link', { name: 'Открыть карту в 2gis' })
   await expect(link).toHaveAttribute('target', '_blank')
   await expect(link).toHaveAttribute('href', /^https:\/\/2gis\.kz\//)
 })
