@@ -40,18 +40,20 @@ test('the Kazakh version has its own page for search engines', async ({ page }) 
   await expect(page.getByRole('heading', { name: 'Нені жөндейміз' })).toBeAttached()
 })
 
-test('a request from the Kazakh version opens WhatsApp in Kazakh', async ({ page, context }) => {
-  await context.route(/^https:\/\/(wa\.me|api\.whatsapp\.com)\//, (route) =>
-    route.fulfill({ status: 200, contentType: 'text/html', body: '<title>external</title>' }),
-  )
+test('the Kazakh form submits the request and confirms it in Kazakh', async ({ page }) => {
+  await page.route('**/request.php', (route) => route.fulfill({ status: 204 }))
   await page.goto('/kz/')
   const form = page.getByRole('form', { name: 'Диагностикаға өтінім' })
   await form.scrollIntoViewIfNeeded()
   await form.getByLabel('Атыңыз').fill('Айгерим')
   await form.getByLabel('Телефон').fill('7011234567')
-  const popup = page.waitForEvent('popup')
+  await form.getByLabel('Техникаға не болды?').fill('Шаңсорғыш қосылмайды')
+  const requestPromise = page.waitForRequest((request) => new URL(request.url()).pathname === '/request.php')
   await form.getByRole('button', { name: 'Өтінім жіберу' }).click()
-  const text = new URL((await popup).url()).searchParams.get('text')
-  expect(text).toContain('Сәлеметсіз бе!')
-  await expect(form.getByText(/WhatsApp-ты өтінім мәтінімен аштық/)).toBeVisible()
+  const request = await requestPromise
+  expect(request.method()).toBe('POST')
+  expect(request.postDataJSON()).toEqual({
+    name: 'Айгерим', phone: '+77011234567', problem: 'Шаңсорғыш қосылмайды', locale: 'kk',
+  })
+  await expect(page.getByText('Өтінім жіберілді', { exact: true })).toBeVisible()
 })
