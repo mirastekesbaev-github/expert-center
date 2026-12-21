@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test.beforeEach(async ({ page, context }) => {
   // Tests never leave the site: external pages are answered locally.
-  await context.route(/^https:\/\/(wa\.me|api\.whatsapp\.com|2gis\.kz|www\.instagram\.com)\//, (route) =>
+  await context.route(/^https:\/\/(wa\.me|api\.whatsapp\.com|2gis\.kz|widgets\.2gis\.com|www\.instagram\.com)\//, (route) =>
     route.fulfill({ status: 200, contentType: 'text/html', body: '<title>external</title>' }),
   )
   await page.goto('/')
