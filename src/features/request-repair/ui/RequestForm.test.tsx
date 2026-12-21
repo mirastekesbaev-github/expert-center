@@ -35,17 +35,30 @@ describe('RequestForm', () => {
     expect(send).not.toHaveBeenCalled()
   })
 
-  it('formats the phone and sends the request', async () => {
-    const send = vi.fn<typeof sendRequest>().mockResolvedValue('sent')
+  it('formats the phone and confirms a successful request without removing the form', async () => {
+    let finishSending!: () => void
+    const pending = new Promise<'sent'>((resolve) => {
+      finishSending = () => resolve('sent')
+    })
+    const send = vi.fn<typeof sendRequest>().mockReturnValue(pending)
     render(<RequestForm send={send} />)
+    const form = screen.getByRole('form', { name: 'Заявка на диагностику' })
+    const dialog = screen.getByRole('dialog', { hidden: true })
+    Object.defineProperty(dialog, 'showModal', { value: () => dialog.setAttribute('open', '') })
     await userEvent.type(screen.getByLabelText('Имя'), 'Данияр')
     await userEvent.type(screen.getByLabelText('Телефон'), '7011234567')
     expect(screen.getByLabelText('Телефон')).toHaveValue('+7 (701) 123-45-67')
     await userEvent.type(screen.getByLabelText('Что случилось с техникой?'), 'Не заряжается')
-    await userEvent.click(screen.getByRole('button', { name: /Отправить заявку/ }))
+    const submit = screen.getByRole('button', { name: 'Отправить заявку' })
+    await userEvent.click(submit)
 
     expect(send).toHaveBeenCalledWith({ name: 'Данияр', phone: '+7 (701) 123-45-67', problem: 'Не заряжается' }, { locale: 'ru' })
-    expect(await screen.findByText('Заявка отправлена')).toBeInTheDocument()
+    expect(submit).toHaveAccessibleName('Отправить заявку')
+    expect(submit).toHaveAttribute('aria-busy', 'true')
+    expect(submit).toBeDisabled()
+    finishSending()
+    expect(await screen.findByRole('dialog', { name: 'Заявка отправлена' })).toBeVisible()
+    expect(form).toBeInTheDocument()
   })
 
   it('tells the user when WhatsApp was opened instead', async () => {

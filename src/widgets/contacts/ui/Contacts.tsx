@@ -55,8 +55,8 @@ export function Contacts() {
         </div>
 
         <div className="map" data-reveal="zoom">
-          {/* oxlint-disable-next-line react/iframe-missing-sandbox -- 2GIS serves map tiles only to the cross-origin widget's own origin. */}
-          <iframe sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+          {/* oxlint-disable-next-line react/iframe-missing-sandbox -- The cross-origin 2GIS embed requires scripts and its own origin. */}
+          <iframe sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
             className="map__widget"
             src={contacts.twoGisWidgetUrl}
             title={t.mapTitle}

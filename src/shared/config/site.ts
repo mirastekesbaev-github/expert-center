@@ -13,11 +13,6 @@ export const navigation: readonly { id: 'services' | 'brands' | 'about' | 'proce
 export type SectionId = (typeof navigation)[number]['id'] | 'top' | 'faq' | 'request' | 'reviews'
 
 const twoGisOrganizationId = '70000001120127084'
-const twoGisWidgetOptions = {
-  pos: { lat: 42.33751534767049, lon: 69.64297771453859, zoom: 16 },
-  opt: { city: 'shymkent' },
-  org: twoGisOrganizationId,
-}
 
 export const contacts = {
   brand: 'Expert Center',
@@ -31,7 +26,7 @@ export const contacts = {
   phone: '+77057621666',
   instagram: 'https://www.instagram.com/expertcenter_dyson/',
   twoGisUrl: `https://2gis.kz/shymkent/firm/${twoGisOrganizationId}`,
-  twoGisWidgetUrl: `https://widgets.2gis.com/widget?type=firmsonmap&options=${encodeURIComponent(JSON.stringify(twoGisWidgetOptions))}`,
+  twoGisWidgetUrl: 'https://platform.2gis.com/api/map-constructor/widget?id=9e848c56-425c-4de6-821b-122ec123a305',
 } as const
 
 export const phoneUrl = `tel:${contacts.phone}`

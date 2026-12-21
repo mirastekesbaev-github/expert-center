@@ -142,13 +142,13 @@ describe('HomePage', () => {
     for (const link of screen.getAllByRole('link', { name: 'WhatsApp' })) expect(link).toHaveAttribute('href', expect.stringContaining('wa.me'))
   })
 
-  it('shows a single map with the 2GIS organization widget', () => {
+  it('shows a single map with the 2GIS map constructor widget', () => {
     const { container } = render(<HomePage />)
     const twoGis = screen.getByTitle('Карта Expert Center в 2ГИС')
     expect(container.querySelectorAll('#contacts iframe')).toHaveLength(1)
     const url = new URL(twoGis.getAttribute('src')!)
-    expect(url.origin).toBe('https://widgets.2gis.com')
-    expect(JSON.parse(url.searchParams.get('options')!)).toMatchObject({ org: '70000001120127084' })
+    expect(url.origin + url.pathname).toBe('https://platform.2gis.com/api/map-constructor/widget')
+    expect(url.searchParams.get('id')).toBe('9e848c56-425c-4de6-821b-122ec123a305')
   })
 })
 

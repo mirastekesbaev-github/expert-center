@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLocale, type Localized } from '@/shared/i18n'
 import { formatPhone } from '@/shared/lib'
 import { ArrowRight } from '@/shared/ui'
@@ -17,11 +17,11 @@ const texts: Localized<{
   problem: string
   problemPlaceholder: string
   submit: string
-  sending: string
   whatsapp: string
   error: string
   sentTitle: string
   sentText: string
+  close: string
   errors: { name: Record<ValidationError, string>; phone: Partial<Record<ValidationError, string>> }
 }> = {
   ru: {
@@ -32,11 +32,11 @@ const texts: Localized<{
     problem: 'Что случилось с техникой?',
     problemPlaceholder: 'Бренд, модель и что перестало работать',
     submit: 'Отправить заявку',
-    sending: 'Отправляем…',
     whatsapp: 'Мы открыли WhatsApp с текстом заявки — осталось нажать «Отправить».',
     error: 'Не получилось отправить заявку. Попробуйте ещё раз или напишите нам в WhatsApp.',
     sentTitle: 'Заявка отправлена',
     sentText: 'Мы перезвоним в рабочее время и подберём удобное время для диагностики.',
+    close: 'Закрыть',
     errors: {
       name: {
         required: 'Укажите, как к вам обращаться',
@@ -55,11 +55,11 @@ const texts: Localized<{
     problem: 'Техникаға не болды?',
     problemPlaceholder: 'Бренд, модель және не істемей қалды',
     submit: 'Өтінім жіберу',
-    sending: 'Жіберіп жатырмыз…',
     whatsapp: 'WhatsApp-ты өтінім мәтінімен аштық — тек «Жіберу» түймесін басыңыз.',
     error: 'Өтінімді жіберу мүмкін болмады. Қайталап көріңіз немесе бізге WhatsApp-қа жазыңыз.',
     sentTitle: 'Өтінім жіберілді',
     sentText: 'Жұмыс уақытында қайта қоңырау шалып, диагностикаға ыңғайлы уақыт таңдаймыз.',
+    close: 'Жабу',
     errors: {
       name: {
         required: 'Сізге қалай жүгінуге болатынын көрсетіңіз',
@@ -82,6 +82,13 @@ export function RequestForm({ send = sendRequest }: Props) {
   const [values, setValues] = useState<RepairRequest>({ name: '', phone: '', problem: '' })
   const [errors, setErrors] = useState<ValidationErrors>({})
   const [status, setStatus] = useState<Status>('idle')
+  const confirmation = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    if (status === 'sent' && confirmation.current && !confirmation.current.open) {
+      confirmation.current.showModal()
+    }
+  }, [status])
 
   const update = (field: keyof RepairRequest, value: string) => {
     setValues((current) => ({ ...current, [field]: field === 'phone' ? formatPhone(value) : value }))
@@ -90,24 +97,18 @@ export function RequestForm({ send = sendRequest }: Props) {
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (status === 'sending' || status === 'sent') return
     const found = validateRequest(values)
     setErrors(found)
     if (Object.keys(found).length) return
     setStatus('sending')
     try {
-      setStatus(await send(values, { locale }))
+      const result = await send(values, { locale })
+      if (result === 'sent') setValues({ name: '', phone: '', problem: '' })
+      setStatus(result)
     } catch {
       setStatus('error')
     }
-  }
-
-  if (status === 'sent') {
-    return (
-      <div className="request__card request__done" role="status">
-        <h3>{t.sentTitle}</h3>
-        <p>{t.sentText}</p>
-      </div>
-    )
   }
 
   return (
@@ -169,9 +170,9 @@ export function RequestForm({ send = sendRequest }: Props) {
         />
       </div>
       <div className="request__actions">
-        <button className="button button--amber" type="submit" disabled={status === 'sending'}>
-          {status === 'sending' ? t.sending : t.submit}
-          <ArrowRight />
+        <button className="button button--amber" type="submit" disabled={status === 'sending'} aria-busy={status === 'sending'}>
+          {t.submit}
+          {status === 'sending' ? <span className="request__spinner" aria-hidden /> : <ArrowRight />}
         </button>
         {status === 'whatsapp' && (
           <p className="request__note" role="status">
@@ -184,6 +185,24 @@ export function RequestForm({ send = sendRequest }: Props) {
           </p>
         )}
       </div>
+      <dialog
+        className="request__confirmation"
+        ref={confirmation}
+        aria-labelledby="request-confirmation-title"
+        aria-describedby="request-confirmation-text"
+        onClose={() => setStatus('idle')}
+      >
+        <span className="request__confirmation-icon" aria-hidden>
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+            <path d="m5 12 4.5 4.5L19 7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+        <h3 id="request-confirmation-title">{t.sentTitle}</h3>
+        <p id="request-confirmation-text">{t.sentText}</p>
+        <button className="button button--amber request__confirmation-close" type="button" onClick={() => confirmation.current?.close()}>
+          {t.close}
+        </button>
+      </dialog>
     </form>
   )
 }
