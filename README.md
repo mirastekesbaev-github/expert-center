@@ -18,9 +18,8 @@ npm run test:e2e     # e2e по собранному dist/ (сначала npm r
 Контакты, график работы, ссылка на Instagram и адрес в 2ГИС заданы в `src/shared/config/site.ts`.
 
 В собранном сайте форма отправляет заявки на `/request.php`. Почтовый транспорт PHP на Plesk
-отправляет письма с основного сайта на `expertdysoncenter17@gmail.com`, а со stage
-с установленной страницей входа — на `mirastekesbaev@gmail.com`. Для доставки хостинг
-должен разрешать исходящую почту от `no-reply@expert-center.kz`.
+отправляет письма с основного и тестового сайтов на `expertdysoncenter17@gmail.com`.
+Для доставки хостинг должен разрешать исходящую почту от `no-reply@expert-center.kz`.
 В режиме разработки без настроенного `VITE_REQUEST_ENDPOINT` форма открывает WhatsApp.
 Переменная `VITE_REQUEST_ENDPOINT` позволяет указать другой обработчик.
 

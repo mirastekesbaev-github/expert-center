@@ -43,9 +43,7 @@ if (
     return;
 }
 
-$recipient = is_file(__DIR__ . '/stage-auth.config.php')
-    ? 'mirastekesbaev@gmail.com'
-    : 'expertdysoncenter17@gmail.com';
+$recipient = 'expertdysoncenter17@gmail.com';
 $subject = '=?UTF-8?B?' . base64_encode('Expert Center: Новая заявка') . '?=';
 $problem = trim($problem);
 $problem = $problem === '' ? 'Не указано' : $problem;
